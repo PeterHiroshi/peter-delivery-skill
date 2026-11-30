@@ -145,6 +145,7 @@ reported as independent review.
 
 | Task | Route |
 | --- | --- |
+| PRD / product specification | `prd-writer` (`skills/prd-writer/`: 6-module structure, P0/P1/P2, testable binary ACs) |
 | Jira status / dependencies | `jira-skill-distilled`; `python3 scripts/task_graph.py ready NOVM-xx` before starting |
 | Prototype / reference UI | Stage A 1:1 |
 | UI / interaction | this contract + gate 4; `ui-ux-pro-max` for design choices |

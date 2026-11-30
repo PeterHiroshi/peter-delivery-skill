@@ -17,27 +17,32 @@ ln -s ~/.claude/skills/peter-delivery/commands/append-worktree.md \
       ~/.claude/commands/peter-delivery/append-worktree.md
 ln -s ~/.claude/skills/peter-delivery/commands/orca.md \
       ~/.claude/commands/peter-delivery/orca.md
+ln -s ~/.claude/skills/peter-delivery/skills/prd-writer \
+      ~/.claude/skills/prd-writer
 ```
 
 Claude Code picks up `~/.claude/skills/*/SKILL.md` automatically, and the
 subdirectory under `~/.claude/commands/` is what names the command
 `/peter-delivery:append-worktree`.
 
-## Sub-commands
+## Sub-commands & Bundled Skills
 
-| Command | What it does |
+| Command / Skill | What it does |
 | --- | --- |
 | `/peter-delivery:append-worktree <meegle url> [<meegle url> ...]` | One worktree per link (bare links get their title and type from one `meegle workitem +batch-get`; words beside a link win). Creates the task worktree the way the current repo already does it: layout and branch/directory naming detected from the worktrees that exist, ignored `.env` files copied, `npm install` started in the background, editor opened. `scripts/append-worktree.sh --help` for the flags. |
 | `/peter-delivery:orca <objective>` | Apply the same delivery contract through Orca's event-driven workers. The adapter lives in `skills/peter-delivery-orca/` and can also be installed as the separate Codex skill `$peter-delivery-orca`. |
+| `prd-writer` (`/prd-writer` · `$prd-writer`) | Bundled from [`PeterHiroshi/prd-writer`](https://github.com/PeterHiroshi/prd-writer) under `skills/prd-writer/`: 6-module PRD structure, P0/P1/P2 priority framework, IN/OUT scope boundaries, and binary testable acceptance criteria. |
 
 For a fresh Codex install, clone this same remote as the base skill and link
-the adapter as a separate discoverable skill:
+the bundled sub-skills as separate discoverable skills:
 
 ```bash
 mkdir -p ~/.codex/skills
 git clone https://github.com/PeterHiroshi/peter-delivery-skill.git ~/.codex/skills/peter-delivery
 ln -s ~/.codex/skills/peter-delivery/skills/peter-delivery-orca \
       ~/.codex/skills/peter-delivery-orca
+ln -s ~/.codex/skills/peter-delivery/skills/prd-writer \
+      ~/.codex/skills/prd-writer
 ```
 
 If `~/.codex/skills/peter-delivery` already exists, refresh that installation

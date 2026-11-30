@@ -75,6 +75,13 @@ Renders → look at it. Logic → tests. Say which you did.
 **If a prototype / mockup / reference UI is named, this section does not
 apply — go to "Prototype task" below (SKILL.md rule 22).**
 
+**If authoring or updating a PRD / product specification** (MVP, major release,
+feature spec, urgent requirement), load `prd-writer` (`skills/prd-writer/SKILL.md`
+from [`PeterHiroshi/prd-writer`](https://github.com/PeterHiroshi/prd-writer))
+for its 6-module structure, P0/P1/P2 framework, IN/OUT boundaries, and binary
+testable acceptance criteria before breaking down `writing-plans` and the scope
+ledger.
+
 1. **Scope** — restate what he asked for; flag ambiguity now, not after coding
 2. **Design note** — file scope and boundary, then continue unless a user decision is required
 3. **Route** — see the routing table in `SKILL.md`

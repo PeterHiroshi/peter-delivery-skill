@@ -17,6 +17,8 @@ stop me; a concrete trigger has a chance.
 
 **Use the packs.** `verification-before-completion` before any completion claim,
 `systematic-debugging` on any bug, `andrej-karpathy-skills:karpathy-guidelines`
-while writing. This
+while writing, and `prd-writer` (bundled in `skills/prd-writer/` from
+`PeterHiroshi/prd-writer`) when writing or scoping PRDs before turning them into
+Gate 1 design notes and Rule 30 scope ledgers. This
 skill adds what they cannot know: which criterion has no command, which repo
 hides its design file, and which two surfaces must both be checked.
