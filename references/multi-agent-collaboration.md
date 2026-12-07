@@ -141,3 +141,14 @@ Full team playbook: [`../skills/peter-delivery-orca-team/SKILL.md`](../skills/pe
 - Reviewer runs read-only with fresh context and sends minimal P0/P1 repros
   directly back to the Author (delta-diff re-review, max 2 rounds before Leader
   intervenes). See [`../skills/peter-delivery-orca-team/references/model-routing.md`](../skills/peter-delivery-orca-team/references/model-routing.md).
+
+## C12. Token economy & context austerity
+
+Full playbook: [`../skills/peter-delivery-orca-team/references/token-optimization.md`](../skills/peter-delivery-orca-team/references/token-optimization.md).
+
+- **Inline vs. subagent break-even:** Execute 1–3 targeted file reads, quick `rg`, or CLI lookups inline in the warm cached session; spawn a Tier B subagent only when raw exploration/logs exceed ~300 lines or for multi-lens read-only pre-reviews.
+- **Cache-friendly standing files:** Keep `SOUL.md <= 30 lines` and `MEMORY.md` 1-line/fact with no volatile timestamps/counters at the top; batch independent read calls and reset stale sessions on topic pivots.
+- **MCP & reference diet:** Prefer lean CLIs (`gh`, `orca`, `git`, `jq`, `codex exec`) over bloated MCP servers; restrict subagent tool allowlists; load only the needed skill reference section on demand.
+- **Right-size effort & script I/O:** Avoid inheriting Tier S + `high` on mechanical discovery or formatting; filter big files/logs via scripts (`rg`/`jq`/`python3`) and bounded line reads instead of raw dumps.
+- **Evidence reuse & 2-strike stop:** Reuse SHA-bound green suites and review delta diffs only; after 2 failed attempts on the same sub-goal, stop retrying and switch evidence route or escalate.
+- **Zero idle chatter:** Keep `HANDOFF.md <= 120 lines`, Orca wire pointers 5–8 lines, and maintenance checks `NO_REPLY` when idle; ban `[FYI Standby]` broadcasts and ack replies.

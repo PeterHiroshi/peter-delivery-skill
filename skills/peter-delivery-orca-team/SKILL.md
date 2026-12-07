@@ -1,6 +1,6 @@
 ---
 name: peter-delivery-orca-team
-description: Flat, high-velocity multi-agent and Orca group collaboration protocol. Enforces single-agent-first escalation, native subagent preference, max handoff depth <= 2 without buck-passing, strict implementer/reviewer separation with cross-family models, materialized handoff manuals, anti-approval-trap autonomy, and role-to-model routing.
+description: Flat, high-velocity multi-agent and Orca group collaboration protocol. Enforces single-agent-first escalation, native subagent preference, max handoff depth <= 2 without buck-passing, strict implementer/reviewer separation with cross-family models, materialized handoff manuals, anti-approval-trap autonomy, role-to-model routing, and token/context cost optimization.
 ---
 
 # Flat Multi-Agent & Orca Group Collaboration
@@ -83,3 +83,11 @@ Templates: [`references/handoff-manual-template.md`](references/handoff-manual-t
 - **Match model tier to role:** Tier S reasoning/orchestrator for **Leader**; Tier A fast strong coder for **Implementer**; Tier S **cross-family** model for **Independent Reviewer/QA**; Tier B light/fast (`flash`/`flash_lite`/`haiku`/`carbon-low`) for **Native Subagents**.
 - **Discover live IDs first:** Run `orca agent installed` and `orca agent models --agent <id>` before setting `--model`; in Orca CLI, `--effort` always requires `--model`. See [`references/model-routing.md`](references/model-routing.md) and [`references/group-soul-blueprint.md`](references/group-soul-blueprint.md).
 - **Group hygiene:** Cap concurrent write workers at 2–3 per objective (slice epics vertically rather than spawning 30–48 workers under one item). Silence empty hourly maintenance checks — alert Peter only on material gate transitions, failed checks, or real stalls (>4h with no progress).
+
+## 9. Token Economy & Context Austerity
+
+Prevent the **7×–15× multi-agent token multiplier** without lowering verification quality:
+- **Inline small work:** Run 1–3 targeted file reads, quick `rg`, or CLI checks inline in the warm cached session; spawn Tier B native subagents only when exploration/logs exceed ~300 lines or for multi-lens review.
+- **Protect prompt caches & slim surfaces:** Keep `SOUL.md <= 30 lines` and `MEMORY.md` 1-line/fact without volatile metadata; prefer CLI tools (`gh`, `orca`, `git`, `jq`) over bloated MCPs; load skill references progressively.
+- **Right-size effort & script I/O:** Match model tier/effort to task complexity (`flash`/`low`/`medium` for mechanical steps; Tier S `high` only for architecture/review); use scripts (`rg`/`jq`/`python3`) + bounded line reads (`<= 150` lines) instead of dumping whole files/logs.
+- **Reuse & stop early:** Reuse SHA-bound green checks, review delta diffs only, stop after 2 failed attempts on the same sub-goal, and ban `[FYI Standby]` / ack chatter. Full playbook: [`references/token-optimization.md`](references/token-optimization.md).

@@ -55,6 +55,9 @@ needs**. This page is the always-on contract. Staying short is rule 32.
   Prefer two or three independent lanes within actual capacity; serialize only shared
   branches/files, migration heads, provider budgets and DEV release ownership. Review at
   focused checkpoints; do not duplicate the same test suite in three lanes.
+  Minimize tokens: match model tier/effort to task risk, run 1–3 reads inline,
+  prefer CLI over bloated MCPs, filter big files/logs via scripts, reuse
+  SHA-bound checks, and send zero standby/ack chatter.
 - **Still need Peter's explicit yes:** prod, IAM / AWS account config, releases to
   `main`, runtime redeploys outside DEV, force-push, secret rotation.
 - **Jira-first sync (Peter 2026-11-06, 2026-11-19):** necessary handoffs / blockers / ownership
@@ -150,7 +153,7 @@ reported as independent review.
 
 | Task | Route |
 | --- | --- |
-| Multi-agent / Orca group / team collaboration | `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`: single-agent-first ladder, flat topology, native subagents, materialized handoff manual, role-model routing) |
+| Multi-agent / Orca group / team collaboration | `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`: single-agent-first ladder, flat topology, native subagents, materialized handoff manual, role-model routing, token economy) |
 | PRD / product specification | `prd-writer` (`skills/prd-writer/`: 6-module structure, P0/P1/P2, testable binary ACs) |
 | Jira status / dependencies | `jira-skill-distilled`; `python3 scripts/task_graph.py ready NOVM-xx` before starting |
 | Prototype / reference UI | Stage A 1:1 |
@@ -226,7 +229,8 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
 
 - 2026-12-07: Added `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`) to
   enforce single-agent-first escalation, native subagents, flat <= 2-hop topology,
-  materialized handoffs, cross-family author/reviewer separation, and role-model routing.
+  materialized handoffs, cross-family author/reviewer separation, role-model routing,
+  and token/context cost optimization.
 
 - 2026-11-18: Added `peter-delivery-antigravity` host partition (`agy` / Antigravity 2.0 / IDE inside Orca), unified `append-worktree` across Antigravity/Codex/Claude + Orca/VS Code + Jira/Meegle IDs, and permanently retired `ccl-skills`.
 

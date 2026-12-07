@@ -35,6 +35,16 @@ Verified live on Peter's M4 MacBook Pro and `mac-mini-orca` (`2026-12-07`):
 
 ---
 
+## 2b. Effort-Level Right-Sizing & Inline vs. Subagent Break-Even
+
+Output and hidden reasoning tokens cost **3×–5×** input tokens. Match effort strictly to cognitive risk and never let discovery subagents inherit parent Tier S + `high`:
+- **Mechanical / grep / log-slicing / 1-file typo or lint:** Use Tier B (`Model="flash"` / `"flash_lite"`, Claude `haiku`) or Tier A `--effort low|medium` (`gemini-4-carbon --effort low`, `gemini-4-hydrogen --effort medium`).
+- **Standard feature / scoped bug fix:** Use Tier A `--effort medium|high` (`gemini-4-hydrogen`, `claude-sonnet-5-5`, Codex `gpt-6.2-sol medium`).
+- **Architecture, ambiguous root cause, final cross-family review:** Use Tier S `--effort high|xhigh`.
+- **Inline vs. Subagent break-even:** Execute 1–3 targeted file reads, quick `rg`, or CLI lookups **inline** in the warm cached session (zero cold-prefix boot cost). Spawn a Tier B subagent only when raw exploration/logs exceed ~300 lines or when fanning out multi-lens read-only pre-reviews. See [`token-optimization.md`](token-optimization.md).
+
+---
+
 ## 3. Mandatory Cross-Family Review Matrix
 
 Author and Reviewer MUST come from different model families whenever supported on the host:
