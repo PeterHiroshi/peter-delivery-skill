@@ -1,0 +1,13 @@
+---
+description: Coordinate a multi-agent or Orca group task with flat topology, single-agent-first escalation, native subagents, materialized handoffs, and strict author/reviewer separation
+argument-hint: <delivery objective or group task>
+---
+
+Use `peter-delivery` and `peter-delivery-orca-team` for: $ARGUMENTS
+
+Load:
+1. `~/.claude/skills/peter-delivery/SKILL.md`
+2. `~/.claude/skills/peter-delivery/skills/peter-delivery-orca/SKILL.md`
+3. `~/.claude/skills/peter-delivery/skills/peter-delivery-orca-team/SKILL.md`
+
+Start at Decision Gate 0 (choose the lowest effective tier: Tier 0 Solo + Review → Tier 1 Native Subagents → Tier 2 Flat 2-Hop Orca Workers → Tier 3 Rare Group Squad). Enforce Author != Reviewer cross-family separation, materialized `.work/handoffs/<slug>/HANDOFF.md` + `state.json`, and zero routine approval traps.

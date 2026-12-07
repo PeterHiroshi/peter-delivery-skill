@@ -94,3 +94,50 @@ by Codex.
 
 Chat with Peter is in Chinese. Repo artifacts are in English. The coordination
 file is in English, so every agent parses it the same way.
+
+## C8. Single-agent first & native subagents before multi-bot fan-out
+
+Full team playbook: [`../skills/peter-delivery-orca-team/SKILL.md`](../skills/peter-delivery-orca-team/SKILL.md).
+
+- Do not activate a multi-bot group or parallel write workers for single-repo
+  sequential coding, small/medium features, or unlocalized bugs. Fragmenting a
+  sequential chain across contexts degrades quality and burns wall-clock time.
+- Whenever the active harness supports native subagents (`Antigravity: invoke_subagent` /
+  `run_workflow`, `Claude Code: Agent`, `Codex: spawn_agent`), use them for
+  in-workspace exploration, root-cause tracing, log triage, and multi-lens
+  read-only code reviews instead of spawning extra Orca bots or worktrees.
+- Escalate to parallel Orca write workers (capped at 2–3 concurrent lanes) only
+  for genuinely disjoint files/modules, separate repositories, or remote hosts.
+
+## C9. Max-flat topology, DRI ownership & anti-approval-trap
+
+- **Max handoff depth <= 2:** `Owner -> Leader (DRI) -> Executor / Reviewer`.
+  Ban multi-hop relay chains, `[FYI Standby]` broadcasts, and clerical ping-pong
+  ("please close sub-item" or "please delete my worktree" — the owner does it).
+- **Two default active roles per coding group:** Leader/Delivery DRI and
+  Independent Reviewer/QA. `Product` and `Release` bots engage on-demand only
+  when PRD scoping or prod/infra boundaries actually trigger.
+- **No internal approval traps:** Once Peter authorizes a task or sprint,
+  advance through implementation, Draft PR, CI, cross-family review, P0/P1
+  fixes, and reversible DEV checks on deterministic gate passes. Ask Peter ONLY
+  for the Narrow Red-Line List (prod/data mutations, IAM/secrets, protected
+  `main` merge when policy requires human merge, force-push, unbudgeted spend).
+
+## C10. Materialized handoff manuals & concise wire pointers
+
+- Every cross-agent handoff writes/updates `<worktree>/.work/handoffs/<task-slug>/HANDOFF.md`
+  (<= 120 lines) and `state.json` (criteria start `"UNVERIFIED"` until proven by
+  SHA-bound evidence; see [`../skills/peter-delivery-orca-team/references/handoff-manual-template.md`](../skills/peter-delivery-orca-team/references/handoff-manual-template.md)).
+- Inter-agent wire messages carry only a 5–8 line executive pointer (`task_id`,
+  `head_sha`, `verdict`, `handoff_path`, `next_action`). Never dump raw logs or
+  full chat transcripts onto the wire.
+
+## C11. Role-to-model routing & mandatory cross-family review
+
+- Always discover live IDs with `orca agent models --agent <id>`. Route Leader
+  to Tier S orchestrator/reasoning, Implementer to Tier A strong coder, Native
+  Subagents to Tier B fast/light (`flash`/`haiku`), and Independent Reviewer/QA
+  to a Tier S **cross-family** model (`Gemini <-> Claude <-> Codex`).
+- Reviewer runs read-only with fresh context and sends minimal P0/P1 repros
+  directly back to the Author (delta-diff re-review, max 2 rounds before Leader
+  intervenes). See [`../skills/peter-delivery-orca-team/references/model-routing.md`](../skills/peter-delivery-orca-team/references/model-routing.md).

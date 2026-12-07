@@ -45,11 +45,16 @@ needs**. This page is the always-on contract. Staying short is rule 32.
   Done require the relevant actual-product evidence; current QA uses Computer Use in real
   Chrome at Peter's explicit request. A green publish, merge, and actual DEV consumption are
   separate facts. Record material milestones in Jira, not every CI status lookup.
-- **Roles:** one implementation owner per ticket and a different reviewer. Give each worker
-  a distinct executable deliverable, isolated worktree, acceptance evidence, and stop
-  condition. Prefer two or three independent lanes within actual capacity; serialize only
-  shared branches/files, migration heads, provider budgets and DEV release ownership.
-  Review at focused checkpoints; do not duplicate the same test suite in three lanes.
+- **Roles & single-agent first:** default to one DRI (+ native subagents + one
+  independent cross-family diff reviewer) on single-repo or sequential tasks. Escalate
+  to multi-agent or Orca teams only via `peter-delivery-orca-team`
+  (`skills/peter-delivery-orca-team/`): max handoff depth ≤ 2, one implementation owner
+  per ticket and a different reviewer, materialized `.work/handoffs/<task-slug>/HANDOFF.md`
+  + `state.json`, zero internal bot-to-bot approval gates. Give each worker a distinct
+  executable deliverable, isolated worktree, acceptance evidence, and stop condition.
+  Prefer two or three independent lanes within actual capacity; serialize only shared
+  branches/files, migration heads, provider budgets and DEV release ownership. Review at
+  focused checkpoints; do not duplicate the same test suite in three lanes.
 - **Still need Peter's explicit yes:** prod, IAM / AWS account config, releases to
   `main`, runtime redeploys outside DEV, force-push, secret rotation.
 - **Jira-first sync (Peter 2026-11-06, 2026-11-19):** necessary handoffs / blockers / ownership
@@ -145,6 +150,7 @@ reported as independent review.
 
 | Task | Route |
 | --- | --- |
+| Multi-agent / Orca group / team collaboration | `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`: single-agent-first ladder, flat topology, native subagents, materialized handoff manual, role-model routing) |
 | PRD / product specification | `prd-writer` (`skills/prd-writer/`: 6-module structure, P0/P1/P2, testable binary ACs) |
 | Jira status / dependencies | `jira-skill-distilled`; `python3 scripts/task_graph.py ready NOVM-xx` before starting |
 | Prototype / reference UI | Stage A 1:1 |
@@ -217,6 +223,10 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
   apply them. Do not replace the procedure with a chat summary or a duplicate standalone skill.
 
 ## Changelog
+
+- 2026-12-07: Added `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`) to
+  enforce single-agent-first escalation, native subagents, flat <= 2-hop topology,
+  materialized handoffs, cross-family author/reviewer separation, and role-model routing.
 
 - 2026-11-18: Added `peter-delivery-antigravity` host partition (`agy` / Antigravity 2.0 / IDE inside Orca), unified `append-worktree` across Antigravity/Codex/Claude + Orca/VS Code + Jira/Meegle IDs, and permanently retired `ccl-skills`.
 

@@ -8,13 +8,16 @@ description: Run Peter's delivery contract through Orca worktrees and supervised
 This is an adapter, not a second delivery policy. First read the installed root
 `SKILL.md` (`~/.gemini/config/skills/peter-delivery/SKILL.md`,
 `~/.codex/skills/peter-delivery/SKILL.md`, `~/.claude/skills/peter-delivery/SKILL.md`,
-or the source checkout's root `SKILL.md`) and relevant references. When the
-active session runs in Antigravity (`ANTIGRAVITY_AGENT=1`), also load
-`/peter-delivery-antigravity`. Root scope, authorization, QA, review, CI, Jira,
-merge and DEV gates remain authoritative. User instructions take precedence. For
-mechanical worktree setup alone, use `/peter-delivery-append-worktree`
-(Antigravity), `$peter-delivery-append-worktree` (Codex),
-`/peter-delivery:append-worktree` (Claude), or `scripts/append-worktree.sh`.
+or the source checkout's root `SKILL.md`) and relevant references. Whenever
+coordinating Orca groups, multi-bot teams, or multi-worker fan-out, also load
+`peter-delivery-orca-team` (`../peter-delivery-orca-team/SKILL.md` /
+`skills/peter-delivery-orca-team/SKILL.md`). When the active session runs in
+Antigravity (`ANTIGRAVITY_AGENT=1`), also load `/peter-delivery-antigravity`.
+Root scope, authorization, QA, review, CI, Jira, merge and DEV gates remain
+authoritative. User instructions take precedence. For mechanical worktree setup
+alone, use `/peter-delivery-append-worktree` (Antigravity),
+`$peter-delivery-append-worktree` (Codex), `/peter-delivery:append-worktree`
+(Claude), or `scripts/append-worktree.sh`.
 
 ## Start from the outcome
 
@@ -42,6 +45,20 @@ mechanical worktree setup alone, use `/peter-delivery-append-worktree`
    When a parallel PR merges and advances `develop`, its sibling owner integrates
    that exact base normally, then rebinds focused checks, delta review and CI to
    the resulting head. Earlier CI proves only the earlier base.
+
+## Flat team, single-agent first & native subagents
+
+Full team protocol lives in [`../peter-delivery-orca-team/SKILL.md`](../peter-delivery-orca-team/SKILL.md).
+Apply these defaults on every Orca delivery and group run:
+
+- **4-tier escalation ladder (lowest tier wins):**
+  - *Tier 0 — Solo Agent + 1 Cross-Family Review* (default for single-repo bugs, refactors, sequential features, unclear repros): one DRI executes end-to-end and gets one read-only independent diff review. Never wake a multi-bot group.
+  - *Tier 1 — Single Lead + Native Subagents* (preferred over extra Orca bots/workers): use native subagents (`invoke_subagent` / `run_workflow` in Antigravity, `Agent` / `.claude/agents` in Claude Code, `spawn_agent` in Codex) for codebase exploration, log triage, PRD checks, and multi-lens read-only pre-reviews; return compressed summaries only.
+  - *Tier 2 — Flat 2-Hop Orca Workers*: use `orca orchestration worker-start` only for strictly disjoint parallel write lanes (cap 2–3 active), cross-repo isolation, or remote servers (`--on <server>`). Max hop depth = 1 from Leader to Worker.
+  - *Tier 3 — Flat Cross-Functional Group Squad*: rare concurrent multi-discipline work only; max depth <= 2, direct peer artifact handoffs, zero middleman relays.
+- **No relay chains, empty chatter, or approval traps:** Keep coding groups to 2 default active roles (Leader/Delivery DRI + Independent QA); invoke `Product` and `Release` on-demand only. Ban `[FYI Standby]` broadcasts, internal bot-to-bot formal sign-offs, and post-close "please delete worktree / close sub-item" hops (the DRI cleans immediately). Keep hourly maintenance checks silent unless state changes or work stalls > 4h.
+- **Direct Author <-> Reviewer loop via materialized handoffs:** Write `<worktree>/.work/handoffs/<task-slug>/HANDOFF.md` (<= 120 lines) + `state.json` (criteria default `"UNVERIFIED"` until proven) and pass a 5–8 line wire pointer. Reviewer sends minimal P0/P1 repro + `file:line` directly back to Author (delta-diff follow-ups, max 2 rounds before Leader intervenes).
+- **Role-to-model routing:** Discover live IDs via `orca agent models --agent <id>`. Pair Tier S orchestrator/reasoning for Leader, Tier A fast coder for Implementer, Tier S **cross-family** model (`claude-opus-5-5` <-> `gemini-4-neon` <-> `codex exec review`) for Reviewer/QA, and Tier B `flash`/`haiku` for Native Subagents. See [`../peter-delivery-orca-team/references/model-routing.md`](../peter-delivery-orca-team/references/model-routing.md).
 
 ## Keep the feedback loop short
 

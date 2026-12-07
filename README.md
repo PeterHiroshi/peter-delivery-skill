@@ -17,6 +17,10 @@ ln -s ~/.claude/skills/peter-delivery/commands/append-worktree.md \
       ~/.claude/commands/peter-delivery/append-worktree.md
 ln -s ~/.claude/skills/peter-delivery/commands/orca.md \
       ~/.claude/commands/peter-delivery/orca.md
+ln -s ~/.claude/skills/peter-delivery/commands/orca-team.md \
+      ~/.claude/commands/peter-delivery/orca-team.md
+ln -s ~/.claude/skills/peter-delivery/skills/peter-delivery-orca-team \
+      ~/.claude/skills/peter-delivery-orca-team
 ln -s ~/.claude/skills/peter-delivery/skills/prd-writer \
       ~/.claude/skills/prd-writer
 ```
@@ -31,6 +35,7 @@ subdirectory under `~/.claude/commands/` is what names the command
 | --- | --- |
 | `/peter-delivery:append-worktree <meegle url> [<meegle url> ...]` | One worktree per link (bare links get their title and type from one `meegle workitem +batch-get`; words beside a link win). Creates the task worktree the way the current repo already does it: layout and branch/directory naming detected from the worktrees that exist, ignored `.env` files copied, `npm install` started in the background, editor opened. `scripts/append-worktree.sh --help` for the flags. |
 | `/peter-delivery:orca <objective>` | Apply the same delivery contract through Orca's event-driven workers. The adapter lives in `skills/peter-delivery-orca/` and can also be installed as the separate Codex skill `$peter-delivery-orca`. |
+| `peter-delivery-orca-team` (`/peter-delivery:orca-team` · `$peter-delivery-orca-team`) | Bundled under `skills/peter-delivery-orca-team/`: single-agent-first escalation ladder, native subagent preference, flat <= 2-hop group topology, materialized handoff manuals (`HANDOFF.md` + `state.json`), anti-approval-trap autonomy, and role-to-model routing. |
 | `prd-writer` (`/prd-writer` · `$prd-writer`) | Bundled from [`PeterHiroshi/prd-writer`](https://github.com/PeterHiroshi/prd-writer) under `skills/prd-writer/`: 6-module PRD structure, P0/P1/P2 priority framework, IN/OUT scope boundaries, and binary testable acceptance criteria. |
 
 For a fresh Codex install, clone this same remote as the base skill and link
@@ -41,14 +46,16 @@ mkdir -p ~/.codex/skills
 git clone https://github.com/PeterHiroshi/peter-delivery-skill.git ~/.codex/skills/peter-delivery
 ln -s ~/.codex/skills/peter-delivery/skills/peter-delivery-orca \
       ~/.codex/skills/peter-delivery-orca
+ln -s ~/.codex/skills/peter-delivery/skills/peter-delivery-orca-team \
+      ~/.codex/skills/peter-delivery-orca-team
 ln -s ~/.codex/skills/peter-delivery/skills/prd-writer \
       ~/.codex/skills/prd-writer
 ```
 
 If `~/.codex/skills/peter-delivery` already exists, refresh that installation
 from the repository without discarding local edits, then create the same adapter
-symlink. Updating that checkout updates both skills. The Orca adapter loads the
-base skill; it does not replace it. The existing `append-worktree` command and
+symlinks. Updating that checkout updates all bundled skills. The Orca adapters load the
+base skill; they do not replace it. The existing `append-worktree` command and
 script remain available for setup-only requests.
 
 ## What it is
