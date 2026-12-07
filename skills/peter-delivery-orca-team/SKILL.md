@@ -83,6 +83,7 @@ Templates: [`references/handoff-manual-template.md`](references/handoff-manual-t
 
 - **Match model tier to role:** Tier S reasoning/orchestrator for **Leader**; Tier A fast strong coder for **Implementer**; Tier S **cross-family** model for **Independent Reviewer/QA**; Tier B light/fast (`flash`/`flash_lite`/`haiku`/`carbon-low`) for **Native Subagents**.
 - **Discover live IDs first:** Run `orca agent installed` and `orca agent models --agent <id>` before setting `--model`; in Orca CLI, `--effort` always requires `--model`. See [`references/model-routing.md`](references/model-routing.md) and [`references/group-soul-blueprint.md`](references/group-soul-blueprint.md).
+- **Claude quota fallback (same-tier Antigravity):** When Claude models (`claude-opus-5-5` / `claude-sonnet-5-5`) hit quota limits, immediately switch to an equivalent-tier Antigravity Gemini model (`claude-opus-5-5 high` → `gemini-4-neon high` → `gemini-4-carbon high`; `claude-sonnet-5-5 high` → `gemini-4-hydrogen high` → `gemini-4-carbon high`) — never stall waiting for reset or downgrade tier; for QA, use a fresh zero-history read-only session and flag the single-family fallback under Gate 9 `Unverified`.
 - **Group hygiene:** Cap concurrent write workers at 2–3 per objective (slice epics vertically rather than spawning 30–48 workers under one item). Silence empty hourly maintenance checks — alert Peter only on material gate transitions, failed checks, or real stalls (>4h with no progress).
 
 ## 9. Token Economy & Context Austerity

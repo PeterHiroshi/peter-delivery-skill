@@ -140,6 +140,13 @@ Full team playbook: [`../skills/peter-delivery-orca-team/SKILL.md`](../skills/pe
   to Tier S orchestrator/reasoning, Implementer to Tier A strong coder, Native
   Subagents to Tier B fast/light (`flash`/`haiku`), and Independent Reviewer/QA
   to a Tier S **cross-family** model (`Gemini <-> Claude <-> Codex`).
+- **Claude quota fallback (same-tier Antigravity):** When `claude-opus-5-5` or
+  `claude-sonnet-5-5` hits quota limits, immediately switch to an
+  equivalent-tier Antigravity Gemini model (`claude-opus-5-5 high` ->
+  `gemini-4-neon high` -> `gemini-4-carbon high`; `claude-sonnet-5-5 high` ->
+  `gemini-4-hydrogen high` -> `gemini-4-carbon high`) rather than waiting for a
+  quota reset or downgrading tier; for QA, keep a fresh zero-history read-only
+  context and disclose the single-family fallback under Gate 9 `Unverified`.
 - Reviewer runs read-only with fresh context and sends minimal P0/P1 repros
   directly back to the Author (delta-diff re-review, max 2 rounds before Leader
   intervenes). See [`../skills/peter-delivery-orca-team/references/model-routing.md`](../skills/peter-delivery-orca-team/references/model-routing.md).

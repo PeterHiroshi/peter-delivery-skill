@@ -55,7 +55,14 @@ Author and Reviewer MUST come from different model families whenever supported o
 | **Claude** (`claude-sonnet-5-5`, `claude-opus-5-5`) | 1. `gemini-4-neon --effort high` (Antigravity)<br>2. `codex exec review --base <base>` |
 | **Codex / GPT** (`gpt-6.2-sol`) | 1. `claude-opus-5-5 --effort high` (Antigravity / Claude)<br>2. `gemini-4-neon --effort high` (Antigravity) |
 
-If a host temporarily lacks quota on all cross-family models, run the review in a **fresh, zero-history read-only session** and explicitly report the single-family limitation under `Unverified` (Gate 9).
+### Quota-Limit Fallback Ladder (Same-Tier Antigravity Continuity — 2026-12-07)
+
+Third-party Claude quota inside Antigravity (`claude-opus-5-5`, `claude-sonnet-5-5`) is significantly tighter than native Gemini quota (e.g., 70h+ reset windows under heavy review workloads). Never stall waiting for a quota reset and never downgrade cognitive tier to `flash`, `low`, or `medium`: immediately switch to an equivalent-tier `--agent antigravity` Gemini model:
+
+- **Tier S (`claude-opus-5-5 --effort high`):** `gemini-4-neon --effort high` → `gemini-4-carbon --effort high`.
+- **Tier A (`claude-sonnet-5-5 --effort high`):** `gemini-4-hydrogen --effort high` → `gemini-4-carbon --effort high`.
+
+When Independent QA/Review falls back to the same model family due to Claude quota exhaustion (or when cross-family tools are disallowed), enforce a **fresh, zero-history, isolated read-only worktree/session** and explicitly flag the single-family fallback under Gate 9 `Unverified`. Inside native Antigravity `swarm`, switch models in place via `swarm{action:"model", name, model}` instead of `kill` + `add`.
 
 ---
 
@@ -90,5 +97,5 @@ orca orchestration worker-start \
 Orca CLI `--model` configures launched workers, while persistent Orca Bot chats use each bot's Orca UI model setting. Recommended UI defaults for Peter's bots:
 - **Leader Bots** (`Peter Mini Copilot`, `peter pro copilot`, `* Leader`, `创意总监`): `Orchestrator (Neon)` (`gemini-pro-orchestrator-neon`) or `Gemini 4 Neon (High)`.
 - **Delivery Bots** (`* Delivery`, `Motion Graphic 与 AE 专家`, `达芬奇精剪与 LUT 调色师`): `Gemini 4 Hydrogen (High)` or `Claude Sonnet 5.5 (High)`.
-- **QA / Reviewer Bots** (`* QA`): `Claude Opus 5.5 (High)` (when Delivery defaults to Gemini/Hydrogen) or `Gemini 4 Neon (High)` (when Delivery defaults to Claude/Codex).
+- **QA / Reviewer Bots** (`* QA`): `Claude Opus 5.5 (High)` (when Delivery defaults to Gemini/Hydrogen) or `Gemini 4 Neon (High)` (when Delivery defaults to Claude/Codex); switch immediately to equivalent-tier Antigravity (`Gemini 4 Neon (High)` → `Gemini 4 Carbon (High)` in a fresh read-only context) whenever Claude quota is exhausted.
 - **On-Demand Specialists** (`* Product`, `* Release`): `Gemini 4 Neon (High)` / `Orchestrator (Neon)` for Product; `Gemini 4 Hydrogen (Medium/High)` for Release forensics.
