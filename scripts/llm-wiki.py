@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any, Dict, List, Optional, Tuple
 
 UUID_RE = re.compile(
@@ -31,6 +32,7 @@ SECRET_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
 ]
 
 SYSTEM_LOG_TITLES = {"Log", "Log Archive"}
+DEFAULT_API_TIMEOUT = int(os.environ.get("LLM_WIKI_TIMEOUT", "45"))
 
 
 def _load_notion_cli():
@@ -102,11 +104,16 @@ def ntn_api(
 ) -> Dict[str, Any]:
     """Invoke `ntn api` with JSON payload file and check HTTP/API error responses."""
     bin_path = ntn_bin or _require_ntn_binary()
-    cmd = [bin_path, "api", "-X", method.upper(), path]
+    upper_method = method.upper()
+    cmd = [bin_path, "api", "-X", upper_method, path]
     if query_params:
         cmd.extend(query_params)
 
     env = _build_ntn_env()
+    is_idempotent = upper_method == "GET" or (
+        upper_method == "POST" and path.rstrip("/") == "/v1/search"
+    )
+    max_attempts = 2 if is_idempotent else 1
     tmp_json: Optional[str] = None
     try:
         if payload is not None:
@@ -117,12 +124,32 @@ def ntn_api(
                 tmp_json = tf.name
             cmd.extend(["-d", f"@{tmp_json}"])
 
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False, env=env)
+        res: Optional[subprocess.CompletedProcess[str]] = None
+        for attempt in range(max_attempts):
+            try:
+                res = subprocess.run(
+                    cmd,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    env=env,
+                    timeout=DEFAULT_API_TIMEOUT,
+                )
+                break
+            except subprocess.TimeoutExpired as exc:
+                if attempt + 1 < max_attempts:
+                    time.sleep(1)
+                    continue
+                raise RuntimeError(
+                    f"ntn api {upper_method} {path} timed out after {DEFAULT_API_TIMEOUT}s"
+                ) from exc
+
+        assert res is not None
         stdout = (res.stdout or "").strip()
         stderr = (res.stderr or "").strip()
         if res.returncode != 0:
             raise RuntimeError(
-                f"ntn api {method.upper()} {path} failed (exit {res.returncode}): {stderr or stdout}"
+                f"ntn api {upper_method} {path} failed (exit {res.returncode}): {stderr or stdout}"
             )
         if not stdout:
             return {}
@@ -130,7 +157,7 @@ def ntn_api(
             data = json.loads(stdout)
         except json.JSONDecodeError as exc:
             raise RuntimeError(
-                f"ntn api {method.upper()} {path} returned non-JSON output: {stdout[:200]}"
+                f"ntn api {upper_method} {path} returned non-JSON output: {stdout[:200]}"
             ) from exc
         if isinstance(data, dict) and data.get("object") == "error":
             raise RuntimeError(
@@ -339,12 +366,36 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
         return 1
 
     env = _build_ntn_env()
-    ver_res = subprocess.run(
-        [ntn_bin, "--version"], capture_output=True, text=True, check=False, env=env
-    )
-    doc_res = subprocess.run(
-        [ntn_bin, "doctor"], capture_output=True, text=True, check=False, env=env
-    )
+    try:
+        ver_res = subprocess.run(
+            [ntn_bin, "--version"],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+            timeout=DEFAULT_API_TIMEOUT,
+        )
+        doc_res = subprocess.run(
+            [ntn_bin, "doctor"],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+            timeout=DEFAULT_API_TIMEOUT,
+        )
+    except subprocess.TimeoutExpired:
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "ntn_bin": ntn_bin,
+                    "doctor_ok": False,
+                    "error": f"ntn doctor timed out after {DEFAULT_API_TIMEOUT}s",
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 1
     version = (ver_res.stdout or ver_res.stderr).strip()
     doc_out = (doc_res.stdout or "") + "\n" + (doc_res.stderr or "")
     doctor_ok = doc_res.returncode == 0 and (

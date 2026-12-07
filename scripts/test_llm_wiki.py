@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -340,6 +341,60 @@ class LlmWikiTests(unittest.TestCase):
             rc_dry = llm_wiki.main(["log", hub_id, "--op", "query", "--title", "Check", "--dry-run"])
         self.assertEqual(rc_dry, 0)
         self.assertTrue(json.loads(out_dry.getvalue())["dry_run"])
+
+    def test_ntn_api_timeout_retries_idempotent_only(self):
+        get_calls = {"n": 0}
+
+        def fake_get_run(cmd, **kwargs):
+            get_calls["n"] += 1
+            if get_calls["n"] == 1:
+                raise subprocess.TimeoutExpired(cmd, timeout=kwargs.get("timeout", 45))
+            return subprocess.CompletedProcess(cmd, 0, stdout='{"id": "ok-get"}', stderr="")
+
+        with (
+            mock.patch.object(llm_wiki.subprocess, "run", side_effect=fake_get_run),
+            mock.patch.object(llm_wiki.time, "sleep") as mock_sleep,
+        ):
+            res_get = llm_wiki.ntn_api("GET", "/v1/pages/abc", ntn_bin="/usr/bin/ntn")
+        self.assertEqual(res_get["id"], "ok-get")
+        self.assertEqual(get_calls["n"], 2)
+        mock_sleep.assert_called_once_with(1)
+
+        search_calls = {"n": 0}
+
+        def fake_search_run(cmd, **kwargs):
+            search_calls["n"] += 1
+            if search_calls["n"] == 1:
+                raise subprocess.TimeoutExpired(cmd, timeout=kwargs.get("timeout", 45))
+            return subprocess.CompletedProcess(cmd, 0, stdout='{"results": []}', stderr="")
+
+        with (
+            mock.patch.object(llm_wiki.subprocess, "run", side_effect=fake_search_run),
+            mock.patch.object(llm_wiki.time, "sleep"),
+        ):
+            res_search = llm_wiki.ntn_api(
+                "POST", "/v1/search", payload={"query": "x"}, ntn_bin="/usr/bin/ntn"
+            )
+        self.assertEqual(res_search, {"results": []})
+        self.assertEqual(search_calls["n"], 2)
+
+        post_calls = {"n": 0}
+
+        def fake_post_run(cmd, **kwargs):
+            post_calls["n"] += 1
+            raise subprocess.TimeoutExpired(cmd, timeout=kwargs.get("timeout", 45))
+
+        with (
+            mock.patch.object(llm_wiki.subprocess, "run", side_effect=fake_post_run),
+            mock.patch.object(llm_wiki.time, "sleep") as mock_post_sleep,
+        ):
+            with self.assertRaises(RuntimeError) as cm:
+                llm_wiki.ntn_api(
+                    "POST", "/v1/pages", payload={"parent": {}}, ntn_bin="/usr/bin/ntn"
+                )
+        self.assertIn("timed out", str(cm.exception))
+        self.assertEqual(post_calls["n"], 1)
+        mock_post_sleep.assert_not_called()
 
 
 if __name__ == "__main__":
