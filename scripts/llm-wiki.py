@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Zero-dependency Notion LLM Wiki CLI wrapping official `ntn`."""
 
+from __future__ import annotations
+
 import argparse
 from collections import Counter
 import datetime as dt
