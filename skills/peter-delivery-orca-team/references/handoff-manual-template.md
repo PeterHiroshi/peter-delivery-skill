@@ -125,7 +125,7 @@ NEXT_OWNER: <role/bot> -> <single executable action + stop condition>
 
 ---
 
-## 5. Dual-Layer Transparency & Mirroring (Orca Item + Pinned PR + Thin Notion CLI)
+## 5. Dual-Layer Transparency & Mirroring (Orca Item + Pinned PR + Official Notion CLI `ntn`)
 
 Keep fast local `.work/handoffs/<task-slug>/HANDOFF.md` + `state.json` as the agent hot state, and mirror key stage transitions via `~/.codex/skills/peter-delivery/scripts/mirror-handoff.py` (`~/.local/bin/mirror-handoff`) so Peter always has durable, browser/Orca-visible views without MCP bloat:
 
@@ -133,4 +133,4 @@ Keep fast local `.work/handoffs/<task-slug>/HANDOFF.md` + `state.json` as the ag
 | --- | --- | --- | --- |
 | **Orca Item** (all groups, incl. creative) | Item owner (Leader / solo DRI) on dispatch, verdict & closure | `mirror-handoff --file HANDOFF.md --orca-item <id> [--attach-state]` | Survives worktree deletion; visible across all 5 Orca groups in Orca Items UI |
 | **GitHub PR Pinned Comment** (code tasks) | Delivery / QA / Leader on `READY_FOR_REVIEW`, `CHANGES_REQUESTED`, `APPROVED` | `mirror-handoff --file HANDOFF.md --pr <PR_URL>` | Updates ONE `<!-- orca-handoff:<slug> -->` comment in place next to code diff & `head_sha` (0 spam) |
-| **Notion Rules / Archive** (low-frequency portal) | Leader / Copilot on rule sync or milestone archive | `notion-cli sync-section <page_url> --marker <slug> --title <heading> --file <md>` (or `mirror-handoff --notion-page <url>`) | Zero-MCP-schema REST CLI (`scripts/notion-cli.py`) replacing the 245 KB Notion MCP |
+| **Notion Rules / Archive** (low-frequency portal) | Leader / Copilot on rule sync or milestone archive | Primary: official Notion CLI `ntn` (`ntn login` / `NOTION_API_TOKEN`, `ntn pages get\|create`, `ntn api`, or `mirror-handoff --notion-page <url>`); fallback on headless hosts: `scripts/notion-cli.py` | Zero-MCP-schema CLI (`0 B` context tax vs. 245 KB Notion MCP); safe section sync via `ntn api` |

@@ -162,10 +162,23 @@ class NotionCliTests(unittest.TestCase):
             with self.assertRaises(SystemExit) as cm:
                 notion_cli.main(["doctor"])
             self.assertEqual(cm.exception.code, 1)
-        stderr_text = err.getvalue()
-        self.assertIn("Internal Integration", stderr_text)
-        self.assertIn("~/.config/notion/token", stderr_text)
-        self.assertNotIn("secret_", stderr_text)
+        self.assertIn("Internal Integration", err.getvalue())
+        self.assertIn("~/.config/notion/token", err.getvalue())
+        self.assertNotIn("secret_", err.getvalue())
+
+    def test_load_notion_api_token_env_priority(self):
+        with mock.patch.dict(
+            os.environ,
+            {
+                "NOTION_API_TOKEN": "ntn_primary",
+                "NOTION_TOKEN": "secret_secondary",
+                "NOTION_API_KEY": "secret_tertiary",
+            },
+            clear=False,
+        ):
+            tok, src = notion_cli.load_notion_token()
+        self.assertEqual(tok, "ntn_primary")
+        self.assertEqual(src, "env:NOTION_API_TOKEN")
 
 
 class MirrorHandoffTests(unittest.TestCase):
@@ -261,6 +274,40 @@ class MirrorHandoffTests(unittest.TestCase):
             self.assertIn("orca-test bot item comment 33 --text-file", stdout_text)
             self.assertIn(f"--file {state_path}", stdout_text)
             self.assertIn("<!-- orca-handoff:custom-slug -->", stdout_text)
+
+    def test_mirror_to_notion_prefers_ntn_then_falls_back_to_rest(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            handoff_path = os.path.join(tmpdir, "HANDOFF.md")
+            with open(handoff_path, "w", encoding="utf-8") as fh:
+                fh.write("# Handoff\n\n- Verified item\n")
+
+            # Auto selects ntn when present
+            with (
+                mock.patch.object(mirror_handoff, "find_ntn_binary", return_value="/usr/local/bin/ntn"),
+                contextlib.redirect_stdout(io.StringIO()) as out_ntn,
+            ):
+                backend = mirror_handoff.mirror_to_notion(
+                    "https://app.notion.com/p/41284fec0de08140a1a8de6326fc4eda",
+                    "slug-ntn",
+                    handoff_path,
+                    dry_run=True,
+                )
+            self.assertEqual(backend, "ntn")
+            self.assertIn("Notion sync (ntn): /usr/local/bin/ntn api", out_ntn.getvalue())
+
+            # Auto falls back to notion-cli.py when ntn is absent
+            with (
+                mock.patch.object(mirror_handoff, "find_ntn_binary", return_value=None),
+                contextlib.redirect_stdout(io.StringIO()) as out_rest,
+            ):
+                backend2 = mirror_handoff.mirror_to_notion(
+                    "https://app.notion.com/p/41284fec0de08140a1a8de6326fc4eda",
+                    "slug-rest",
+                    handoff_path,
+                    dry_run=True,
+                )
+            self.assertEqual(backend2, "rest")
+            self.assertIn("Notion sync (rest fallback):", out_rest.getvalue())
 
 
 if __name__ == "__main__":

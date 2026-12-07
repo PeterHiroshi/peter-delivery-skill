@@ -2,13 +2,39 @@
 """Mirror HANDOFF.md to transparent human views (Orca Item, pinned GitHub PR comment, Notion)."""
 
 import argparse
+import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 from typing import Any, Dict, List, Optional, Tuple
+
+
+def find_ntn_binary() -> Optional[str]:
+    """Locate official Notion CLI (`ntn`) binary if installed."""
+    found = shutil.which("ntn")
+    if found:
+        return found
+    for candidate in (
+        os.path.expanduser("~/.local/bin/ntn"),
+        os.path.expanduser("~/.ntn/bin/ntn"),
+    ):
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+def _load_notion_cli_module():
+    script_dir = os.path.dirname(os.path.realpath(__file__))
+    path = os.path.join(script_dir, "notion-cli.py")
+    spec = importlib.util.spec_from_file_location("notion_cli_helper", path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def parse_pr_target(pr_arg: str, repo_arg: Optional[str] = None) -> Tuple[str, int]:
@@ -85,8 +111,13 @@ def build_pr_comment_body(
     return "\n".join(parts) + "\n"
 
 
-def _run_checked(cmd: List[str], label: str) -> subprocess.CompletedProcess:
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+def _run_checked(
+    cmd: List[str], label: str, env: Optional[Dict[str, str]] = None
+) -> subprocess.CompletedProcess:
+    kwargs: Dict[str, Any] = {"capture_output": True, "text": True, "check": False}
+    if env is not None:
+        kwargs["env"] = env
+    res = subprocess.run(cmd, **kwargs)
     if res.returncode != 0:
         raise RuntimeError(
             f"{label} failed (exit {res.returncode}): {(res.stderr or res.stdout).strip()}"
@@ -185,13 +216,140 @@ def mirror_to_pr(
             os.unlink(tmp_path)
 
 
+def _ntn_api_call(
+    ntn_bin: str,
+    method: str,
+    path: str,
+    env: Dict[str, str],
+    query_params: Optional[List[str]] = None,
+    payload: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    cmd = [ntn_bin, "api", "-X", method, path]
+    if query_params:
+        cmd.extend(query_params)
+    tmp_json: Optional[str] = None
+    try:
+        if payload is not None:
+            with tempfile.NamedTemporaryFile(
+                mode="w", suffix=".json", encoding="utf-8", delete=False
+            ) as tf:
+                json.dump(payload, tf, ensure_ascii=False)
+                tmp_json = tf.name
+            cmd.extend(["-d", f"@{tmp_json}"])
+        res = _run_checked(cmd, f"ntn api {method} {path}", env=env)
+        return json.loads(res.stdout) if res.stdout.strip() else {}
+    finally:
+        if tmp_json and os.path.exists(tmp_json):
+            os.unlink(tmp_json)
+
+
+def _sync_section_via_ntn(
+    ntn_bin: str,
+    page_arg: str,
+    slug: str,
+    title: str,
+    handoff_path: str,
+    dry_run: bool = False,
+) -> str:
+    ncli = _load_notion_cli_module()
+    page_id = ncli.normalize_notion_id(page_arg)
+    marker_tag = f"[orca-sync:handoff-{slug}]"
+    with open(handoff_path, "r", encoding="utf-8") as fh:
+        child_blocks = ncli.markdown_to_blocks(fh.read())
+    if not child_blocks:
+        raise RuntimeError("Input Markdown produced 0 blocks; aborting Notion sync.")
+
+    if dry_run:
+        print(
+            f"[dry-run] Notion sync (ntn): {ntn_bin} api /v1/blocks/{page_id}/children "
+            f"(marker: {marker_tag}, blocks: {len(child_blocks)})"
+        )
+        return "ntn"
+
+    env = os.environ.copy()
+    if not env.get("NOTION_API_TOKEN"):
+        tok, _ = ncli.load_notion_token()
+        if tok:
+            env["NOTION_API_TOKEN"] = tok
+
+    existing: List[Dict[str, Any]] = []
+    cursor: Optional[str] = None
+    while True:
+        qp = ["page_size==100"] + ([f"start_cursor=={cursor}"] if cursor else [])
+        res = _ntn_api_call(ntn_bin, "GET", f"/v1/blocks/{page_id}/children", env, query_params=qp)
+        existing.extend(res.get("results", []))
+        if not res.get("has_more") or not res.get("next_cursor"):
+            break
+        cursor = res["next_cursor"]
+
+    old_toggle_id: Optional[str] = None
+    prev_block_id: Optional[str] = None
+    for idx, blk in enumerate(existing):
+        if blk.get("type") == "toggle":
+            blk_title = ncli._extract_plain_text(blk.get("toggle", {}).get("rich_text", []))
+            if marker_tag in blk_title:
+                old_toggle_id = blk["id"]
+                prev_block_id = existing[idx - 1]["id"] if idx > 0 else None
+                break
+
+    first_batch = child_blocks[:95]
+    remainder = child_blocks[95:]
+    toggle_block = {
+        "object": "block",
+        "type": "toggle",
+        "toggle": {
+            "rich_text": ncli.rich_text_from_str(f"{title.strip()} {marker_tag}"),
+            "children": first_batch,
+        },
+    }
+    patch_body: Dict[str, Any] = {"children": [toggle_block]}
+    if prev_block_id:
+        patch_body["after"] = prev_block_id
+    created = _ntn_api_call(
+        ntn_bin, "PATCH", f"/v1/blocks/{page_id}/children", env, payload=patch_body
+    )
+    new_toggle_id = created["results"][0]["id"]
+
+    for i in range(0, len(remainder), ncli.BATCH_LIMIT):
+        _ntn_api_call(
+            ntn_bin,
+            "PATCH",
+            f"/v1/blocks/{new_toggle_id}/children",
+            env,
+            payload={"children": remainder[i : i + ncli.BATCH_LIMIT]},
+        )
+
+    if old_toggle_id:
+        _ntn_api_call(ntn_bin, "DELETE", f"/v1/blocks/{old_toggle_id}", env)
+
+    print(
+        f"[ok] Mirrored to Notion via ntn ({page_id}, toggle={new_toggle_id}, "
+        f"replaced={old_toggle_id}, blocks={len(child_blocks)})"
+    )
+    return "ntn"
+
+
 def mirror_to_notion(
     page_arg: str,
     slug: str,
     handoff_path: str,
     title: Optional[str] = None,
     dry_run: bool = False,
-) -> List[str]:
+    notion_backend: str = "auto",
+) -> str:
+    heading = title or f"Handoff: {slug}"
+    ntn_bin = find_ntn_binary()
+
+    if notion_backend == "ntn":
+        if not ntn_bin:
+            raise RuntimeError(
+                "Requested --notion-backend ntn, but `ntn` was not found in PATH or ~/.local/bin/ntn."
+            )
+        return _sync_section_via_ntn(ntn_bin, page_arg, slug, heading, handoff_path, dry_run=dry_run)
+
+    if notion_backend == "auto" and ntn_bin:
+        return _sync_section_via_ntn(ntn_bin, page_arg, slug, heading, handoff_path, dry_run=dry_run)
+
     script_dir = os.path.dirname(os.path.realpath(__file__))
     notion_cli = os.path.join(script_dir, "notion-cli.py")
     cmd = [
@@ -202,17 +360,17 @@ def mirror_to_notion(
         "--marker",
         f"handoff-{slug}",
         "--title",
-        title or f"Handoff: {slug}",
+        heading,
         "--file",
         handoff_path,
     ]
     if dry_run:
-        print(f"[dry-run] Notion sync: {' '.join(cmd)}")
-        return cmd
+        print(f"[dry-run] Notion sync (rest fallback): {' '.join(cmd)}")
+        return "rest"
 
     res = _run_checked(cmd, f"Notion sync-section on {page_arg}")
-    print(f"[ok] Mirrored to Notion page ({res.stdout.strip()})")
-    return cmd
+    print(f"[ok] Mirrored to Notion page via REST fallback ({res.stdout.strip()})")
+    return "rest"
 
 
 def _resolve_slug_and_state(
@@ -260,6 +418,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--repo", help="GitHub owner/repo when --pr is a bare number")
     parser.add_argument("--notion-page", help="Mirror to a marked toggle section on a Notion page")
     parser.add_argument("--notion-title", help="Custom Notion toggle heading")
+    parser.add_argument(
+        "--notion-backend",
+        choices=("auto", "ntn", "rest"),
+        default="auto",
+        help="Notion CLI backend: auto (prefer official `ntn`), ntn, or rest (`notion-cli.py`)",
+    )
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -321,6 +485,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 handoff_path,
                 title=args.notion_title,
                 dry_run=args.dry_run,
+                notion_backend=args.notion_backend,
             )
     except (ValueError, OSError, json.JSONDecodeError, RuntimeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

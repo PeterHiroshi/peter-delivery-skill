@@ -129,7 +129,7 @@ Full team playbook: [`../skills/peter-delivery-orca-team/SKILL.md`](../skills/pe
   (<= 120 lines) and `state.json` (criteria start `"UNVERIFIED"` until proven by
   SHA-bound evidence; see [`../skills/peter-delivery-orca-team/references/handoff-manual-template.md`](../skills/peter-delivery-orca-team/references/handoff-manual-template.md)),
   and mirrors key transitions to the Orca Item / pinned PR comment via
-  `scripts/mirror-handoff.py` (using `scripts/notion-cli.py` instead of Notion MCP).
+  `scripts/mirror-handoff.py` (using official `ntn` CLI with `scripts/notion-cli.py` fallback instead of Notion MCP).
 - Inter-agent wire messages carry only a 5–8 line executive pointer (`task_id`,
   `head_sha`, `verdict`, `handoff_path`, `next_action`). Never dump raw logs or
   full chat transcripts onto the wire.

@@ -78,7 +78,7 @@ def print_setup_instructions() -> None:
 
 def load_notion_token() -> Tuple[Optional[str], Optional[str]]:
     """Load Notion integration token from env, 0600 file, or macOS Keychain."""
-    for env_key in ("NOTION_TOKEN", "NOTION_API_KEY"):
+    for env_key in ("NOTION_API_TOKEN", "NOTION_TOKEN", "NOTION_API_KEY"):
         val = os.environ.get(env_key, "").strip()
         if val:
             return val, f"env:{env_key}"
