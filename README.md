@@ -80,6 +80,7 @@ evidence of what happened when it was missed.
 | File | Purpose |
 | --- | --- |
 | `SKILL.md` | The contract: non-negotiables, definition of done, routing |
+| `scripts/mirror-handoff.py` & `scripts/notion-cli.py` | Mirror `HANDOFF.md` to Orca Items / pinned PR comments / Notion sections, and access Notion REST API with zero MCP schema bloat |
 | `references/failure-modes.md` | The two root causes, with session evidence |
 | `references/visual-verification.md` | Looking at what renders — the highest-leverage rule |
 | `references/reuse-over-duplication.md` | Derive over pass; ~half of one session's bugs |

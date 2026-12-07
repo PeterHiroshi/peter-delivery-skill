@@ -15,7 +15,7 @@ Minimize token spend without cutting verification quality. Multi-agent workflows
 - **Batch & reset cleanly:** Batch independent read/lookup calls in parallel within one turn. Use `/compact` or a fresh worker/session when pivoting to unrelated topics instead of dragging `100k+` stale tokens.
 
 ## 3. MCP & Tool-Surface Diet
-- **Prefer CLI over heavy MCP:** Heavy MCP servers inflate every turn's baseline and often eagerly inject full JSON schemas into spawned subagents (e.g., Notion's 77-tool / 245 KB MCP can even hit host schema cutoffs). Prefer lean CLI tools (`gh`, `orca`, `git`, `jq`, `python3`, `codex exec`) whenever available.
+- **Prefer CLI over heavy MCP:** Heavy MCP servers inflate every turn's baseline and often eagerly inject full JSON schemas into spawned subagents (e.g., Notion's 77-tool / 245 KB MCP can even hit host schema cutoffs). Prefer lean CLI tools (`gh`, `orca`, `git`, `jq`, `python3`, `codex exec`, and `scripts/notion-cli.py` / `~/.local/bin/notion-cli` instead of Notion MCP) whenever available.
 - **Least-privilege tool attachment:** Attach an MCP server ONLY to the specific bot that genuinely requires it, and restrict custom subagent tool allowlists instead of granting wildcards (`*`).
 - **Progressive skill loading:** Read `SKILL.md` and only the single `references/` file section relevant to the current task — never bulk-read all references at session start.
 

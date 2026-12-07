@@ -127,7 +127,9 @@ Full team playbook: [`../skills/peter-delivery-orca-team/SKILL.md`](../skills/pe
 
 - Every cross-agent handoff writes/updates `<worktree>/.work/handoffs/<task-slug>/HANDOFF.md`
   (<= 120 lines) and `state.json` (criteria start `"UNVERIFIED"` until proven by
-  SHA-bound evidence; see [`../skills/peter-delivery-orca-team/references/handoff-manual-template.md`](../skills/peter-delivery-orca-team/references/handoff-manual-template.md)).
+  SHA-bound evidence; see [`../skills/peter-delivery-orca-team/references/handoff-manual-template.md`](../skills/peter-delivery-orca-team/references/handoff-manual-template.md)),
+  and mirrors key transitions to the Orca Item / pinned PR comment via
+  `scripts/mirror-handoff.py` (using `scripts/notion-cli.py` instead of Notion MCP).
 - Inter-agent wire messages carry only a 5–8 line executive pointer (`task_id`,
   `head_sha`, `verdict`, `handoff_path`, `next_action`). Never dump raw logs or
   full chat transcripts onto the wire.

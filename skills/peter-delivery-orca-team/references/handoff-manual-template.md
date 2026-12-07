@@ -122,3 +122,15 @@ NEXT_OWNER: <role/bot> -> <single executable action + stop condition>
 2. **Externalize large outputs:** Save raw build logs, stack traces, or screenshots under `.work/handoffs/<task-slug>/logs/` (or `artifacts/`) and link their path rather than pasting them into `HANDOFF.md` or Orca messages.
 3. **Invalidate stale evidence on SHA change:** Whenever `head_sha` changes (new commit or rebase), any `PASS` criterion tied to an older SHA on the affected surface must be re-verified or explicitly annotated as `REUSED_UNCHANGED_TREE`.
 4. **Cleanup on closure:** `.work/handoffs/<task-slug>/` lives inside the isolated worktree and is removed automatically when the task worktree is deleted after Jira/Meegle closure. For long-lived evidence that must outlive the worktree, keep the final PR comment and tracker link.
+
+---
+
+## 5. Dual-Layer Transparency & Mirroring (Orca Item + Pinned PR + Thin Notion CLI)
+
+Keep fast local `.work/handoffs/<task-slug>/HANDOFF.md` + `state.json` as the agent hot state, and mirror key stage transitions via `~/.codex/skills/peter-delivery/scripts/mirror-handoff.py` (`~/.local/bin/mirror-handoff`) so Peter always has durable, browser/Orca-visible views without MCP bloat:
+
+| Surface | Trigger / Who Runs | Command Shape | Why |
+| --- | --- | --- | --- |
+| **Orca Item** (all groups, incl. creative) | Item owner (Leader / solo DRI) on dispatch, verdict & closure | `mirror-handoff --file HANDOFF.md --orca-item <id> [--attach-state]` | Survives worktree deletion; visible across all 5 Orca groups in Orca Items UI |
+| **GitHub PR Pinned Comment** (code tasks) | Delivery / QA / Leader on `READY_FOR_REVIEW`, `CHANGES_REQUESTED`, `APPROVED` | `mirror-handoff --file HANDOFF.md --pr <PR_URL>` | Updates ONE `<!-- orca-handoff:<slug> -->` comment in place next to code diff & `head_sha` (0 spam) |
+| **Notion Rules / Archive** (low-frequency portal) | Leader / Copilot on rule sync or milestone archive | `notion-cli sync-section <page_url> --marker <slug> --title <heading> --file <md>` (or `mirror-handoff --notion-page <url>`) | Zero-MCP-schema REST CLI (`scripts/notion-cli.py`) replacing the 245 KB Notion MCP |
