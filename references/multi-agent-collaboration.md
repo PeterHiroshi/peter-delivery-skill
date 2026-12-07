@@ -161,3 +161,11 @@ Full playbook: [`../skills/peter-delivery-orca-team/references/token-optimizatio
 - **Right-size effort & script I/O:** Avoid inheriting Tier S + `high` on mechanical discovery or formatting; filter big files/logs via scripts (`rg`/`jq`/`python3`) and bounded line reads instead of raw dumps.
 - **Evidence reuse & 2-strike stop:** Reuse SHA-bound green suites and review delta diffs only; after 2 failed attempts on the same sub-goal, stop retrying and switch evidence route or escalate.
 - **Zero idle chatter:** Keep `HANDOFF.md <= 120 lines`, Orca wire pointers 5–8 lines, and maintenance checks `NO_REPLY` when idle; ban `[FYI Standby]` broadcasts and ack replies.
+
+## C13. Compounding bot memory (Notion LLM Wiki via `ntn`)
+
+Full protocol & live directory: [`../skills/peter-delivery-orca-team/references/llm-wiki.md`](../skills/peter-delivery-orca-team/references/llm-wiki.md).
+
+- Keep local `MEMORY.md` as a slim `<= 20`-line pointer cache (`Index` / `Log` IDs + hard rules) and compile durable cross-session knowledge in **Notion `Bot LLM Wiki`** (`42f84fec-0de0-8181-a385-f5016ffc4af3`) using official `ntn` + [`../scripts/llm-wiki.py`](../scripts/llm-wiki.py) (`~/.local/bin/llm-wiki`), never Notion MCP.
+- **Query:** Read Space `Index` first (`llm-wiki read <SPACE_ID>`), then open **1–3** relevant topic pages on demand.
+- **Ingest & Lint:** Compile durable outcomes/decisions in place at milestones via `llm-wiki upsert --index-page <SPACE_ID> --log-page <LOG_ID>` (zero raw logs or secrets), and run `llm-wiki lint <SPACE_ID>` periodically (silent when clean).

@@ -11,13 +11,13 @@ Minimize token spend without cutting verification quality. Multi-agent workflows
 
 ## 2. Prompt Cache & Lean Standing Files
 - **Protect cache prefixes (`0.05×–0.1×` read vs `1×` write):** Prompt caching requires a byte-identical prefix. Never place volatile timestamps, session UUIDs, or live task counters at the top of `SOUL.md` or system specs.
-- **Keep standing files tiny:** Keep every `SOUL.md` **<= ~30 lines (~2 KB)** and `MEMORY.md` to **1 dated line per durable fact** (details in `memory/<topic>.md` on demand).
+- **Keep standing files tiny:** Keep every `SOUL.md` **<= ~30 lines (~2 KB)** and `MEMORY.md` as a **`<= 20`-line pointer cache** (1 dated line per durable fact + Notion Wiki `Index`/`Log` IDs; details compiled into Notion LLM Wiki or `memory/<topic>.md`).
 - **Batch & reset cleanly:** Batch independent read/lookup calls in parallel within one turn. Use `/compact` or a fresh worker/session when pivoting to unrelated topics instead of dragging `100k+` stale tokens.
 
 ## 3. MCP & Tool-Surface Diet
 - **Prefer CLI over heavy MCP:** Heavy MCP servers inflate every turn's baseline and often eagerly inject full JSON schemas into spawned subagents (e.g., Notion's 77-tool / 245 KB MCP can even hit host schema cutoffs). Prefer lean CLI tools (`gh`, `orca`, `git`, `jq`, `python3`, `codex exec`, and Notion's official `ntn` CLI — with `scripts/notion-cli.py` as zero-dep REST fallback — instead of the 245 KB Notion MCP) whenever available.
 - **Least-privilege tool attachment:** Attach an MCP server ONLY to the specific bot that genuinely requires it, and restrict custom subagent tool allowlists instead of granting wildcards (`*`).
-- **Progressive skill loading:** Read `SKILL.md` and only the single `references/` file section relevant to the current task — never bulk-read all references at session start.
+- **Progressive skill & Wiki loading:** Read `SKILL.md` and only the single `references/` file section relevant to the current task — never bulk-read all references at session start. Similarly, for Notion **LLM Wiki** reads (`llm-wiki` / `ntn`), always read the Space `Index` first and open **1–3** relevant topic pages on demand instead of bulk-loading an entire space or dumping raw logs.
 
 ## 4. Model Tier & Effort Right-Sizing
 - Output and hidden reasoning tokens cost **3×–5×** input tokens. Never leave grunt work on Tier S + `high`/`xhigh` or let discovery subagents inherit parent Tier S + `high`.

@@ -1,6 +1,6 @@
 ---
 name: peter-delivery-orca-team
-description: Flat, high-velocity multi-agent and Orca group collaboration protocol. Enforces single-agent-first escalation, native subagent preference, max handoff depth <= 2 without buck-passing, strict implementer/reviewer separation with cross-family models, materialized handoff manuals, anti-approval-trap autonomy, role-to-model routing, and token/context cost optimization.
+description: Flat, high-velocity multi-agent and Orca group collaboration protocol. Enforces single-agent-first escalation, native subagent preference, max handoff depth <= 2 without buck-passing, strict implementer/reviewer separation with cross-family models, materialized handoff manuals, anti-approval-trap autonomy, role-to-model routing, token/context cost optimization, and Notion-backed LLM Wiki compounding memory (`ntn` / `llm-wiki`).
 ---
 
 # Flat Multi-Agent & Orca Group Collaboration
@@ -93,3 +93,11 @@ Prevent the **7×–15× multi-agent token multiplier** without lowering verific
 - **Protect prompt caches & slim surfaces:** Keep `SOUL.md <= 30 lines` and `MEMORY.md` 1-line/fact without volatile metadata; prefer CLI tools (`gh`, `orca`, `git`, `jq`) over bloated MCPs; load skill references progressively.
 - **Right-size effort & script I/O:** Match model tier/effort to task complexity (`flash`/`low`/`medium` for mechanical steps; Tier S `high` only for architecture/review); use scripts (`rg`/`jq`/`python3`) + bounded line reads (`<= 150` lines) instead of dumping whole files/logs.
 - **Reuse & stop early:** Reuse SHA-bound green checks, review delta diffs only, stop after 2 failed attempts on the same sub-goal, and ban `[FYI Standby]` / ack chatter. Full playbook: [`references/token-optimization.md`](references/token-optimization.md).
+
+## 10. Compounding Bot Memory — Notion LLM Wiki (`ntn` + `llm-wiki`)
+
+Keep local `MEMORY.md` as a slim `<= 20`-line pointer cache and store durable cross-session knowledge in **Notion `Bot LLM Wiki`** (`42f84fec-0de0-8181-a385-f5016ffc4af3`) via official `ntn` + [`../../scripts/llm-wiki.py`](../../scripts/llm-wiki.py) (`~/.local/bin/llm-wiki`), never Notion MCP:
+- **4-Tier Hierarchy:** Hot `.work/handoffs/` (worktree-scoped) → Fast `MEMORY.md` pointers → Compiled Notion LLM Wiki (shared per group or standalone bot) → Immutable Raw Sources (Git/PR/Jira/Items).
+- **Query (Progressive):** Read your Space `Index` (`llm-wiki read <SPACE_ID>`) first, then open **1–3** relevant pages; compound valuable syntheses back into the Wiki.
+- **Ingest (Compile In Place):** At milestones/closures, update affected Wiki pages + `Index` + `Log` via `llm-wiki upsert --index-page <SPACE_ID> --log-page <LOG_ID>` (mark superseded rules; zero raw log dumps or secrets).
+- **Lint:** Leader DRIs / standalone bots run `llm-wiki lint <SPACE_ID>` periodically to resolve orphan pages, broken IDs, and contradictions. Directory & commands: [`references/llm-wiki.md`](references/llm-wiki.md).

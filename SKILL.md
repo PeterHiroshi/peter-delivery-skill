@@ -21,6 +21,7 @@ examples in this skill apply only to their named project. Never carry another pr
 paths or accounts into the current task. See [`project-onboarding.md`](references/project-onboarding.md).
 For Novmuser repositories, read the Notion [team index](https://app.notion.com/p/40f84fec0de0816b8677fe31fb535e75)
 and [active rules](https://app.notion.com/p/41284fec0de08140a1a8de6326fc4eda) once per run.
+For cross-session project/group memory, query the Notion [Bot LLM Wiki](https://app.notion.com/p/Bot-LLM-Wiki-42f84fec0de08181a385f5016ffc4af3) (`42f84fec-0de0-8181-a385-f5016ffc4af3`) via `ntn` / `~/.local/bin/llm-wiki` (read Space `Index` first, open 1–3 pages on demand; see `skills/peter-delivery-orca-team/references/llm-wiki.md`).
 Refresh a source when it changes or conflicts with the task. If a connected source is
 unavailable, record that gap and continue independent work. Current explicit user
 instructions override stale notes within their authorized scope.
@@ -153,7 +154,7 @@ reported as independent review.
 
 | Task | Route |
 | --- | --- |
-| Multi-agent / Orca group / team collaboration | `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`: single-agent-first ladder, flat topology, native subagents, materialized handoff manual, role-model routing, token economy) |
+| Multi-agent / Orca group / team collaboration | `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`: single-agent-first ladder, flat topology, native subagents, materialized handoff manual, role-model routing, token economy, Notion LLM Wiki memory) |
 | PRD / product specification | `prd-writer` (`skills/prd-writer/`: 6-module structure, P0/P1/P2, testable binary ACs) |
 | Jira status / dependencies | `jira-skill-distilled`; `python3 scripts/task_graph.py ready NOVM-xx` before starting |
 | Prototype / reference UI | Stage A 1:1 |
@@ -221,11 +222,14 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
   deliverable no longer needs them. Never default to another project's report directory.
 - Never print, log or move secrets/tokens between machines; redact Bearer values in logs.
 - Keep this skill current: fold verified durable lessons into the relevant rule (rule 32),
-  synchronize the Notion active rules or relevant delivery page with source provenance, and
+  compile durable project/group lessons into the owning Notion LLM Wiki space via `~/.local/bin/llm-wiki upsert`
+  (plus Notion active rules when rules change), and
   push to `PeterHiroshi/peter-delivery-skill`. At the next relevant task, proactively read and
   apply them. Do not replace the procedure with a chat summary or a duplicate standalone skill.
 
 ## Changelog
+
+- 2026-12-07: Integrated Notion-backed **LLM Wiki** compounding bot memory (`scripts/llm-wiki.py` + `ntn` CLI, Global Hub `42f84fec-0de0-8181-a385-f5016ffc4af3`, `Query`/`Ingest`/`Lint` workflow) into `peter-delivery-orca-team` and group blueprints.
 
 - 2026-12-07: Added `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`) to
   enforce single-agent-first escalation, native subagents, flat <= 2-hop topology,
