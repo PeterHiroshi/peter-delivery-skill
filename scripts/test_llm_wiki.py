@@ -352,6 +352,7 @@ class LlmWikiTests(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, stdout='{"id": "ok-get"}', stderr="")
 
         with (
+            mock.patch.object(llm_wiki, "_build_ntn_env", return_value={}),
             mock.patch.object(llm_wiki.subprocess, "run", side_effect=fake_get_run),
             mock.patch.object(llm_wiki.time, "sleep") as mock_sleep,
         ):
@@ -369,6 +370,7 @@ class LlmWikiTests(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, stdout='{"results": []}', stderr="")
 
         with (
+            mock.patch.object(llm_wiki, "_build_ntn_env", return_value={}),
             mock.patch.object(llm_wiki.subprocess, "run", side_effect=fake_search_run),
             mock.patch.object(llm_wiki.time, "sleep"),
         ):
@@ -385,6 +387,7 @@ class LlmWikiTests(unittest.TestCase):
             raise subprocess.TimeoutExpired(cmd, timeout=kwargs.get("timeout", 45))
 
         with (
+            mock.patch.object(llm_wiki, "_build_ntn_env", return_value={}),
             mock.patch.object(llm_wiki.subprocess, "run", side_effect=fake_post_run),
             mock.patch.object(llm_wiki.time, "sleep") as mock_post_sleep,
         ):
