@@ -29,7 +29,7 @@ SECRET_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("api_sk_key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
     ("github_token", re.compile(r"\bgh[po]_[A-Za-z0-9]{20,}\b")),
     ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
-    ("bearer_token", re.compile(r"\bBearer\s+[A-Za-z0-9._-]{20,}")),
+    ("bearer_token", re.compile(r"\bBearer\s+[A-Za-z0-9._-]{20,}", re.IGNORECASE)),
     ("private_key", re.compile(r"-----BEGIN [A-Z ]+PRIVATE KEY-----")),
 ]
 
@@ -838,7 +838,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_log = sub.add_parser("log", help="Append one chronological entry to a Space Log page")
     p_log.add_argument("log_page", help="Notion Log page ID or URL")
-    p_log.add_argument("--op", choices=("ingest", "query", "lint"), required=True)
+    p_log.add_argument("--op", choices=("ingest", "query", "lint", "rsi"), required=True)
     p_log.add_argument("--title", required=True, help="Target page or check title")
     p_log.add_argument("--actor", help="Bot or author name")
     p_log.add_argument("--note", help="Short context note")

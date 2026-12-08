@@ -41,3 +41,4 @@ Minimize token spend without cutting verification quality. Multi-agent workflows
 ## 7. Strict Output & Wire Budgets
 - **Zero process narration:** Do not echo whole files, re-summarize read artifacts, or narrate obvious tool steps in replies.
 - **Bounded artifacts:** Keep `HANDOFF.md <= 120 lines` (updated in place, never append-only), inter-agent Orca wire messages to **5–8 lines**, and subagent return summaries **<= 20 lines** with exact `file:line` pointers.
+- **Quantitative RSI Token Scoreboard:** Run `~/.local/bin/rsi-eval audit --days 7` (0-token Dream-RSI offline replay) to audit standing prefix bytes (`<= 4608 B`), zero Notion MCP, prompt cache hit rate (`cache_read / (input + cache_read) >= 85%`), avg output (`<= 1200 tok/step`), and `xhigh` effort ratio (`<= 35%`); gate prompt/skill edits via `rsi-eval compare` (see [`rsi-evolution.md`](rsi-evolution.md)).

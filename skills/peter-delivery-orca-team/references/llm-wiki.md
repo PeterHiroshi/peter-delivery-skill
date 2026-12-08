@@ -18,6 +18,7 @@ Borrowing Andrej Karpathy's **LLM Wiki** architecture, bots never re-derive dura
 ## 2. Verified Live Notion Directory (`Peter Ma’s Space`)
 
 - **Global Hub (`Bot LLM Wiki (全局记忆中枢)`):** `42f84fec-0de0-8181-a385-f5016ffc4af3`
+- **Global RSI Hub (`RSI · 全局自进化中枢与评测大盘`):** `43084fec-0de0-81be-a4f3-e6c78e9e3670` (eval scoreboard + SIM rollup)
 - **Schema (`Schema · LLM Wiki 维护规范`):** `42f84fec-0de0-81b9-be44-d5845e62265f`
 
 | Space | Host / Owner | Space Root (`Index`) ID | `Log` Page ID | Canonical Cross-Links (Do Not Duplicate) |

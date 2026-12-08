@@ -125,10 +125,10 @@ def normalize_notion_id(raw: str) -> str:
         base,
     )
     if not matches:
-        raise ValueError(f"Could not extract a 32-hex Notion ID from: {raw}")
+        raise ValueError("Could not extract a 32-hex Notion ID from input")
     hex_id = matches[-1].replace("-", "").lower()
     if len(hex_id) != 32:
-        raise ValueError(f"Invalid Notion UUID length in: {raw}")
+        raise ValueError("Invalid Notion UUID length in input")
     return f"{hex_id[:8]}-{hex_id[8:12]}-{hex_id[12:16]}-{hex_id[16:20]}-{hex_id[20:]}"
 
 

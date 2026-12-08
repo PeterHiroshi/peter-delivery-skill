@@ -1,6 +1,6 @@
 ---
 name: peter-delivery-orca-team
-description: Flat, high-velocity multi-agent and Orca group collaboration protocol. Enforces single-agent-first escalation, native subagent preference, max handoff depth <= 2 without buck-passing, strict implementer/reviewer separation with cross-family models, materialized handoff manuals, anti-approval-trap autonomy, role-to-model routing, token/context cost optimization, and Notion-backed LLM Wiki compounding memory (`ntn` / `llm-wiki`).
+description: Flat, high-velocity multi-agent and Orca group collaboration protocol. Enforces single-agent-first escalation, native subagent preference, max handoff depth <= 2 without buck-passing, strict implementer/reviewer separation with cross-family models, materialized handoff manuals, anti-approval-trap autonomy, role-to-model routing, token/context cost optimization, Notion-backed LLM Wiki memory (`ntn` / `llm-wiki`), and outer Google RSI control + AGY internal RSI trigger + 3-pillar eval (`rsi-eval`).
 ---
 
 # Flat Multi-Agent & Orca Group Collaboration
@@ -101,3 +101,10 @@ Keep local `MEMORY.md` as a slim `<= 20`-line pointer cache and store durable cr
 - **Query (Progressive):** Read your Space `Index` (`llm-wiki read <SPACE_ID>`) first, then open **1–3** relevant pages; compound valuable syntheses back into the Wiki.
 - **Ingest (Compile In Place):** At milestones/closures, update affected Wiki pages + `Index` + `Log` via `llm-wiki upsert --index-page <SPACE_ID> --log-page <LOG_ID>` (mark superseded rules; zero raw log dumps or secrets).
 - **Lint:** Leader DRIs / standalone bots run `llm-wiki lint <SPACE_ID>` periodically to resolve orphan pages, broken IDs, and contradictions. Directory & commands: [`references/llm-wiki.md`](references/llm-wiki.md).
+
+## 11. Self-Evolution — Outer Google RSI Control, AGY Trigger & 3-Pillar Eval (`rsi-eval`)
+
+Run continuous, evidence-gated evolution across bots and teams without loosening safety boundaries (`scripts/rsi-eval.py` → `~/.local/bin/rsi-eval`; Global RSI Hub `43084fec-0de0-81be-a4f3-e6c78e9e3670`; full guide: [`references/rsi-evolution.md`](references/rsi-evolution.md)):
+- **Google 4-Pillar Harness RSI:** *Harness²* (`Propose → Probe → Compose`), *RRSI* (`<= 3` localized edits/cycle + `flash` Critic/Pruner + deterministic rollback), *Dream-RSI* (0-token offline replay over `orchestration.db` + `transcript.jsonl`), and *CRSI / SIM* (Notion Self-Improvement Memory via `ntn`).
+- **Outer Control + AGY Internal RSI Trigger:** `rsi-eval trigger --runtime auto` detects Antigravity (`ANTIGRAVITY_AGENT=1`, `bot.json` `agent == "antigravity"`) and emits `<AGY_RSI_TRIGGER>` — invoking `/learn` + `/boost` in interactive turns or read-only `flash` Critic & Pruner `invoke_subagent` + effort right-sizing in unattended Orca turns (non-AGY runtimes use `<OUTER_RSI_TRIGGER>` + cross-family review). Never disturb `SOUL.md` Red Lines, `bot.json`/`AGENTS.md`/`CLAUDE.md`, or `orca-status` hooks.
+- **3-Pillar Eval & Elite Gate:** Score **Controllability (40%, hard floor >= 80 & 0 hard-gate violations)**, **Efficiency (30%)**, and **Token Economy (30%)** (`S-Tier >= 90` & `Ctrl >= 90`; `A-Tier >= 80` & `Ctrl >= 80`). Adopt edits ONLY when `rsi-eval compare` exits `0` (`ADOPT`), then materialize hypotheses, deltas, and rollback pins into your Space's `RSI · 评测基线与自进化台账 (SIM)` via `rsi-eval sim-log`.

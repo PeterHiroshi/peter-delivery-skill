@@ -155,6 +155,7 @@ reported as independent review.
 | Task | Route |
 | --- | --- |
 | Multi-agent / Orca group / team collaboration | `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`: single-agent-first ladder, flat topology, native subagents, materialized handoff manual, role-model routing, token economy, Notion LLM Wiki memory) |
+| Self-evolution / RSI / bot & team eval | `rsi-evolve` / `~/.local/bin/rsi-eval` (`skills/peter-delivery-orca-team/references/rsi-evolution.md`: outer Google RSI control + AGY `/learn`/`/boost` trigger + 3-pillar eval `Ctrl>=80`/Eff/Token + Notion SIM) |
 | PRD / product specification | `prd-writer` (`skills/prd-writer/`: 6-module structure, P0/P1/P2, testable binary ACs) |
 | Jira status / dependencies | `jira-skill-distilled`; `python3 scripts/task_graph.py ready NOVM-xx` before starting |
 | Prototype / reference UI | Stage A 1:1 |
@@ -223,11 +224,14 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
 - Never print, log or move secrets/tokens between machines; redact Bearer values in logs.
 - Keep this skill current: fold verified durable lessons into the relevant rule (rule 32),
   compile durable project/group lessons into the owning Notion LLM Wiki space via `~/.local/bin/llm-wiki upsert`
-  (plus Notion active rules when rules change), and
+  (plus Notion active rules when rules change), run periodic RRSI self-evolution & 3-pillar evals via
+  `~/.local/bin/rsi-eval` (logging Space SIM via `sim-log` and rolling up fleet scoreboards to Global RSI Hub `43084fec-0de0-81be-a4f3-e6c78e9e3670` via `publish-report`), and
   push to `PeterHiroshi/peter-delivery-skill`. At the next relevant task, proactively read and
   apply them. Do not replace the procedure with a chat summary or a duplicate standalone skill.
 
 ## Changelog
+
+- 2026-12-08: Integrated outer Google **Harness RSI** control (`Harness²`, `RRSI`, `Dream-RSI`, `CRSI/SIM`), Antigravity internal RSI trigger bridge (`/learn`, `/boost`, `flash` Critic/Pruner), and 3-pillar eval CLI (`scripts/rsi-eval.py`, Global RSI Hub `43084fec-0de0-81be-a4f3-e6c78e9e3670`).
 
 - 2026-12-07: Integrated Notion-backed **LLM Wiki** compounding bot memory (`scripts/llm-wiki.py` + `ntn` CLI, Global Hub `42f84fec-0de0-8181-a385-f5016ffc4af3`, `Query`/`Ingest`/`Lint` workflow) into `peter-delivery-orca-team` and group blueprints.
 

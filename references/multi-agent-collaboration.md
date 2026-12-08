@@ -169,3 +169,11 @@ Full protocol & live directory: [`../skills/peter-delivery-orca-team/references/
 - Keep local `MEMORY.md` as a slim `<= 20`-line pointer cache (`Index` / `Log` IDs + hard rules) and compile durable cross-session knowledge in **Notion `Bot LLM Wiki`** (`42f84fec-0de0-8181-a385-f5016ffc4af3`) using official `ntn` + [`../scripts/llm-wiki.py`](../scripts/llm-wiki.py) (`~/.local/bin/llm-wiki`), never Notion MCP.
 - **Query:** Read Space `Index` first (`llm-wiki read <SPACE_ID>`), then open **1–3** relevant topic pages on demand.
 - **Ingest & Lint:** Compile durable outcomes/decisions in place at milestones via `llm-wiki upsert --index-page <SPACE_ID> --log-page <LOG_ID>` (zero raw logs or secrets), and run `llm-wiki lint <SPACE_ID>` periodically (silent when clean).
+
+## C14. Outer Google RSI control, AGY trigger & 3-pillar eval (`rsi-eval`)
+
+Full protocol & scoring rubric: [`../skills/peter-delivery-orca-team/references/rsi-evolution.md`](../skills/peter-delivery-orca-team/references/rsi-evolution.md).
+
+- **Outer RRSI + Dream-RSI:** Run `~/.local/bin/rsi-eval audit` offline across `SOUL.md`, `MEMORY.md`, `orchestration.db`, and AGY `transcript.jsonl`; cap harness edits at `<= 3` per cycle (`flash` Critic & Pruner pass) and promote ONLY when `rsi-eval compare` exits `0` (`ADOPT`: 0 hard-gate violations, Controllability `>= 80` preserved, Composite up or bytes pruned).
+- **AGY Internal RSI Trigger Bridge:** `rsi-eval trigger --runtime auto` emits `<AGY_RSI_TRIGGER>` on Antigravity (driving `/learn`, `/boost`, `flash` Critic/Pruner, and effort right-sizing) or `<OUTER_RSI_TRIGGER>` on Codex/Claude (with cross-family review), while keeping Red Lines, `bot.json`/`AGENTS.md`/`CLAUDE.md`, and `orca-status` hooks immutable.
+- **Notion SIM Materialization:** Log hypotheses, surface diffs, score deltas, and rollback pins via `~/.local/bin/rsi-eval sim-log` to each Space's SIM page and Global RSI Hub `43084fec-0de0-81be-a4f3-e6c78e9e3670` (zero Notion MCP, zero secrets).

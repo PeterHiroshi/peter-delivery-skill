@@ -64,6 +64,8 @@ Third-party Claude quota inside Antigravity (`claude-opus-5-5`, `claude-sonnet-5
 
 When Independent QA/Review falls back to the same model family due to Claude quota exhaustion (or when cross-family tools are disallowed), enforce a **fresh, zero-history, isolated read-only worktree/session** and explicitly flag the single-family fallback under Gate 9 `Unverified`. Inside native Antigravity `swarm`, switch models in place via `swarm{action:"model", name, model}` instead of `kill` + `add`.
 
+- **RSI Self-Evolution & Eval Routing (`rsi-eval`):** Outer RSI controller / Lead runs on Tier S (`Orchestrator (Neon)` / `gemini-4-neon`), AGY internal RSI Critic & Pruner runs on Tier B (`invoke_subagent(..., Model="flash")`), and skill/code mutations require cross-family review (`codex exec review` or opposite-family Tier S) + `rsi-eval compare` before `ADOPT` (see [`rsi-evolution.md`](rsi-evolution.md)).
+
 ---
 
 ## 4. Concrete Dispatch Examples
