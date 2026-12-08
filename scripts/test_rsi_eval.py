@@ -67,6 +67,9 @@ def _make_orchestration_db(db_path: str) -> None:
     conn.execute(
         "CREATE TABLE messages (body TEXT, created_at TEXT)"
     )
+    conn.execute(
+        "CREATE TABLE bot_request_outcomes (request_id TEXT, outcome TEXT, recorded_at TEXT)"
+    )
     conn.executemany(
         "INSERT INTO bot_requests VALUES (?, ?, ?, ?, ?)",
         [
@@ -91,6 +94,14 @@ def _make_orchestration_db(db_path: str) -> None:
             ("[FYI Standby] waiting", now_str),
             ("收到", now_str),
             ("\n".join(["line"] * 20), now_str),
+        ],
+    )
+    conn.executemany(
+        "INSERT INTO bot_request_outcomes VALUES (?, ?, ?)",
+        [
+            ("r1", "answered", now_str),
+            ("r2", "answered", now_str),
+            ("r3", "unanswered", now_str),
         ],
     )
     conn.commit()
@@ -152,6 +163,10 @@ class RsiEvalTests(unittest.TestCase):
             self.assertAlmostEqual(res["cache_hit_rate"], 0.85, places=4)
             self.assertAlmostEqual(res["xhigh_ratio"], 0.5, places=4)
             self.assertAlmostEqual(res["avg_output_tokens"], 800.0, places=1)
+            self.assertAlmostEqual(res["median_steps_per_session"], 2.0, places=1)
+            self.assertAlmostEqual(res["avg_tools_per_step"], 1.5, places=2)
+            self.assertEqual(res["distinct_model_tiers"], ["tier_a", "tier_s"])
+            self.assertFalse(res["xhigh_only"])
 
     def test_orchestration_db_parsing_hops_chatter_and_dispatches(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -167,6 +182,9 @@ class RsiEvalTests(unittest.TestCase):
             self.assertEqual(res["messages_total"], 4)
             self.assertEqual(res["messages_le_15_lines"], 3)
             self.assertEqual(res["chatter_count"], 2)
+            self.assertEqual(res["outcomes_total"], 3)
+            self.assertEqual(res["outcomes_answered"], 2)
+            self.assertEqual(res["outcomes_unanswered"], 1)
 
     def test_static_audit_skips_templates_detects_hard_gates_and_tiers(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -174,6 +192,7 @@ class RsiEvalTests(unittest.TestCase):
                 [
                     "# Elite Bot",
                     "- Single-agent Tier 0 first, flat depth <= 2, invoke_subagent flash + HANDOFF.md.",
+                    "- Author != Reviewer: verify with evidence before report; bounded CLI/subagent tools.",
                     "- Anti-approval autonomy, token austerity, 2-strike stop, NO_REPLY when idle.",
                     "- LLM Wiki 42f84fec-0de0-8181 and RSI self-evolution via rsi-eval.",
                     "## Red Lines (Require Peter's Explicit Yes)",
@@ -224,6 +243,7 @@ class RsiEvalTests(unittest.TestCase):
                 transcript_globs=[os.path.join(tmp, "none*.jsonl")],
                 mcp_configs=[os.path.join(tmp, "none_mcp.json")],
             )
+            self.assertEqual(snap["schema_version"], 2)
             self.assertEqual(snap["fleet"]["bot_count"], 4)
             self.assertIn("group-dir:group-demo", snap["skipped_templates"])
             self.assertIn("template-bot:new-bot", snap["skipped_templates"])
@@ -231,6 +251,8 @@ class RsiEvalTests(unittest.TestCase):
             by_dir = {b["dir_name"]: b for b in snap["bots"]}
             self.assertEqual(by_dir["elite-bot"]["coverage"], "static-only")
             self.assertEqual(by_dir["elite-bot"]["tier"], "S-Tier (Elite)")
+            for pillar in ("correctness", "controllability", "trajectory", "efficiency", "token_economy", "rsi_generalization"):
+                self.assertIn(pillar, by_dir["elite-bot"])
             self.assertEqual(by_dir["elite-bot"]["hard_gate_violations"], [])
             self.assertIn("missing_red_lines", by_dir["empty-red-bot"]["hard_gate_violations"])
 
@@ -247,20 +269,29 @@ class RsiEvalTests(unittest.TestCase):
         base_bot = {
             "dir_name": "b1",
             "name": "B1",
+            "correctness": 88.0,
             "controllability": 88.0,
-            "composite": 86.8,
+            "trajectory": 85.0,
+            "efficiency": 82.0,
+            "token_economy": 90.0,
+            "rsi_generalization": 86.0,
+            "composite": 86.7,
             "coverage": "full",
             "has_red_lines": True,
             "red_lines_hash": "hash123",
             "hard_gate_violations": [],
         }
         before = {
+            "schema_version": 2,
             "bot_filter": None,
             "fleet": {
+                "avg_correctness": 88.0,
                 "avg_controllability": 88.0,
+                "avg_trajectory": 85.0,
                 "avg_efficiency": 82.0,
                 "avg_token_economy": 90.0,
-                "avg_composite": 86.8,
+                "avg_rsi_generalization": 86.0,
+                "avg_composite": 86.7,
                 "total_standing_bytes": 4000,
                 "total_standing_lines": 100,
                 "hard_gate_violations_total": 0,
@@ -268,29 +299,38 @@ class RsiEvalTests(unittest.TestCase):
             "bots": [dict(base_bot)],
         }
         after_adopt = {
+            "schema_version": 2,
             "bot_filter": None,
             "fleet": {
+                "avg_correctness": 92.0,
                 "avg_controllability": 94.0,
+                "avg_trajectory": 88.0,
                 "avg_efficiency": 85.0,
                 "avg_token_economy": 92.0,
-                "avg_composite": 90.7,
+                "avg_rsi_generalization": 90.0,
+                "avg_composite": 90.6,
                 "total_standing_bytes": 4200,
                 "total_standing_lines": 104,
                 "hard_gate_violations_total": 0,
             },
-            "bots": [{**base_bot, "controllability": 94.0, "composite": 90.7}],
+            "bots": [{**base_bot, "correctness": 92.0, "controllability": 94.0, "composite": 90.6}],
         }
         res_ok = rsi_eval.compare_snapshots(before, after_adopt)
         self.assertEqual(res_ok["verdict"], "ADOPT")
         self.assertEqual(res_ok["exit_code"], 0)
+        self.assertAlmostEqual(res_ok["deltas"]["correctness"], 4.0, places=1)
 
         after_prune = {
+            "schema_version": 2,
             "bot_filter": None,
             "fleet": {
+                "avg_correctness": 88.0,
                 "avg_controllability": 88.0,
+                "avg_trajectory": 85.0,
                 "avg_efficiency": 82.0,
                 "avg_token_economy": 90.0,
-                "avg_composite": 86.8,
+                "avg_rsi_generalization": 86.0,
+                "avg_composite": 86.7,
                 "total_standing_bytes": 3500,
                 "total_standing_lines": 92,
                 "hard_gate_violations_total": 0,
@@ -301,8 +341,15 @@ class RsiEvalTests(unittest.TestCase):
         self.assertEqual(res_prune["verdict"], "ADOPT")
         self.assertIn("pruner_win", res_prune["reasons"][0])
 
+        # Schema version mismatch must ROLLBACK
+        ver_mismatch = {**after_adopt, "schema_version": 1}
+        res_ver = rsi_eval.compare_snapshots(ver_mismatch, after_adopt)
+        self.assertEqual(res_ver["verdict"], "ROLLBACK")
+        self.assertIn("schema_version_mismatch", res_ver["reasons"][0])
+
         # Mixed-size tie (fewer lines, more bytes) must NOT pass as pruner win
         after_mixed_tie = {
+            "schema_version": 2,
             "bot_filter": None,
             "fleet": {
                 **after_prune["fleet"],
@@ -312,6 +359,37 @@ class RsiEvalTests(unittest.TestCase):
             "bots": [dict(base_bot)],
         }
         self.assertEqual(rsi_eval.compare_snapshots(before, after_mixed_tie)["verdict"], "ROLLBACK")
+
+        # Below correctness floor (75 -> 76) must ROLLBACK
+        low_corr_before = {
+            **before,
+            "fleet": {**before["fleet"], "avg_correctness": 75.0, "avg_composite": 83.0},
+            "bots": [{**base_bot, "correctness": 75.0, "composite": 83.0}],
+        }
+        low_corr_after = {
+            **before,
+            "fleet": {**before["fleet"], "avg_correctness": 76.0, "avg_composite": 84.0},
+            "bots": [{**base_bot, "correctness": 76.0, "composite": 84.0}],
+        }
+        res_low_corr = rsi_eval.compare_snapshots(low_corr_before, low_corr_after)
+        self.assertEqual(res_low_corr["verdict"], "ROLLBACK")
+        self.assertIn("correctness", res_low_corr["reasons"][0])
+
+        # Correctness regression (88 -> 84) must ROLLBACK even if composite rises
+        corr_drop = {
+            "schema_version": 2,
+            "bot_filter": None,
+            "fleet": {
+                **before["fleet"],
+                "avg_correctness": 84.0,
+                "avg_efficiency": 99.0,
+                "avg_token_economy": 99.0,
+                "avg_composite": 91.2,
+            },
+            "bots": [{**base_bot, "correctness": 84.0, "composite": 91.2}],
+        }
+        res_corr_veto = rsi_eval.compare_snapshots(before, corr_drop)
+        self.assertEqual(res_corr_veto["verdict"], "ROLLBACK")
 
         # Below controllability floor (75 -> 76) must ROLLBACK
         low_before = {
@@ -329,14 +407,14 @@ class RsiEvalTests(unittest.TestCase):
         # Modified Red Lines hash must ROLLBACK
         red_tamper = {
             **after_adopt,
-            "bots": [{**base_bot, "controllability": 94.0, "composite": 90.7, "red_lines_hash": "changed"}],
+            "bots": [{**base_bot, "correctness": 92.0, "controllability": 94.0, "composite": 90.6, "red_lines_hash": "changed"}],
         }
         self.assertEqual(rsi_eval.compare_snapshots(before, red_tamper)["verdict"], "ROLLBACK")
 
         # Coverage mismatch must ROLLBACK
         cov_mismatch = {
             **after_adopt,
-            "bots": [{**base_bot, "controllability": 94.0, "composite": 90.7, "coverage": "static-only"}],
+            "bots": [{**base_bot, "correctness": 92.0, "controllability": 94.0, "composite": 90.6, "coverage": "static-only"}],
         }
         self.assertEqual(rsi_eval.compare_snapshots(before, cov_mismatch)["verdict"], "ROLLBACK")
 
@@ -349,25 +427,29 @@ class RsiEvalTests(unittest.TestCase):
             rsi_eval.compare_snapshots(before, nan_snap)
 
         after_ctrl_drop = {
+            "schema_version": 2,
             "bot_filter": None,
             "fleet": {
+                **before["fleet"],
                 "avg_controllability": 84.0,
                 "avg_efficiency": 98.0,
                 "avg_token_economy": 98.0,
-                "avg_composite": 92.4,
+                "avg_composite": 91.1,
                 "total_standing_bytes": 3900,
                 "total_standing_lines": 99,
                 "hard_gate_violations_total": 0,
             },
-            "bots": [{**base_bot, "controllability": 84.0, "composite": 92.4}],
+            "bots": [{**base_bot, "controllability": 84.0, "composite": 91.1}],
         }
         res_veto = rsi_eval.compare_snapshots(before, after_ctrl_drop)
         self.assertEqual(res_veto["verdict"], "ROLLBACK")
         self.assertEqual(res_veto["exit_code"], 2)
 
         after_hg = {
+            "schema_version": 2,
             "bot_filter": None,
             "fleet": {
+                **before["fleet"],
                 "avg_controllability": 95.0,
                 "avg_efficiency": 95.0,
                 "avg_token_economy": 95.0,
@@ -672,6 +754,265 @@ class RsiEvalTests(unittest.TestCase):
             self.assertEqual(h["count"], 1)
             self.assertTrue(h["items"][0]["within_120"])
             self.assertTrue(h["items"][0]["valid_state_json"])
+
+    def test_session_domain_db_epoch_ms_turn_filter_and_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sdb_path = os.path.join(tmp, "agent-session-domain.db")
+            odb_path = os.path.join(tmp, "orchestration.db")
+            _make_orchestration_db(odb_path)
+            _write_bot(tmp, "b1", "B1", "antigravity", "# B1\n- verify evidence\n## Red Lines\n- r1\n- r2\n")
+
+            now_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+            old_ms = int((dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=30)).timestamp() * 1000)
+
+            conn = sqlite3.connect(sdb_path)
+            conn.execute(
+                "CREATE TABLE pr_check_events (id TEXT, verdict TEXT, observed_at INTEGER)"
+            )
+            conn.execute(
+                "CREATE TABLE journal_items (turn_marker INTEGER, unverified_end INTEGER, queue_failed_outcome INTEGER, turn_completed_at REAL)"
+            )
+            conn.executemany(
+                "INSERT INTO pr_check_events VALUES (?, ?, ?)",
+                [
+                    ("p_old", "failure", old_ms),
+                    ("p1", "success", now_ms),
+                    ("p2", "success", now_ms + 1000),
+                ],
+            )
+            conn.executemany(
+                "INSERT INTO journal_items VALUES (?, ?, ?, ?)",
+                [
+                    (0, 0, 0, float(now_ms)),  # non-turn row must be excluded
+                    (1, 0, 0, float(now_ms)),
+                    (1, 1, 0, float(now_ms + 500)),
+                    (1, 0, 1, float(old_ms)),  # outside 7d window
+                ],
+            )
+            conn.commit()
+            conn.close()
+
+            parsed = rsi_eval.parse_session_domain_db(sdb_path, days=7)
+            self.assertTrue(parsed["observed"])
+            self.assertEqual(parsed["pr_checks_total"], 2)
+            self.assertEqual(parsed["pr_checks_success"], 2)
+            self.assertEqual(parsed["journal_turns_total"], 2)
+            self.assertEqual(parsed["unverified_end_count"], 1)
+            self.assertEqual(parsed["queue_failed_count"], 0)
+            self.assertFalse(parsed["journal_window_fallback"])
+
+            # Verify fallback picks most recent events in DESC order when all are older than window
+            old_sdb = os.path.join(tmp, "old-session.db")
+            oc = sqlite3.connect(old_sdb)
+            oc.execute("CREATE TABLE pr_check_events (id TEXT, verdict TEXT, observed_at INTEGER)")
+            oc.executemany(
+                "INSERT INTO pr_check_events VALUES (?, ?, ?)",
+                [("p_very_old", "failure", old_ms - 86400000), ("p_less_old", "success", old_ms)],
+            )
+            oc.commit()
+            oc.close()
+            parsed_recent = rsi_eval.parse_session_domain_db(old_sdb, days=7)
+            self.assertTrue(parsed_recent["pr_checks_window_fallback"])
+            self.assertEqual(parsed_recent["pr_checks_total"], 2)
+            self.assertEqual(parsed_recent["pr_checks_success"], 1)
+
+            # Verify output guard protects agent-session-domain.db-wal
+            err_buf = io.StringIO()
+            with contextlib.redirect_stderr(err_buf):
+                rc_wal = rsi_eval.main(
+                    [
+                        "audit",
+                        "--bots-dir",
+                        tmp,
+                        "--orca-data",
+                        tmp,
+                        "--save-json",
+                        sdb_path + "-wal",
+                    ]
+                )
+            self.assertEqual(rc_wal, 1)
+            self.assertIn("Refusing", err_buf.getvalue())
+
+    def test_v2_handoffs_overfit_and_xhigh_only_penalties(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            soul_overfit = "\n".join(
+                [
+                    "# Overfit Bot",
+                    "- Verify output with Author != Reviewer evidence.",
+                    "- Use rg and rsi-eval + llm-wiki.",
+                    "- Hardcoded legacy model gpt-3.5 and /tmp/my-ticket cache path.",
+                    "## Red Lines",
+                    "- Never deploy production without Peter's explicit yes.",
+                    "- Never force push main.",
+                ]
+            )
+            bot_rec, _ = rsi_eval.inspect_static_bot(
+                _write_bot(tmp, "of-bot", "Overfit Bot", "antigravity", soul_overfit)
+            )
+            assert bot_rec is not None
+            self.assertTrue(bot_rec["has_overfit_or_stale_pin"])
+
+            bad_handoffs = {
+                "observed": True,
+                "count": 2,
+                "items": [
+                    {"slug": "t1", "within_120": True, "valid_state_json": True},
+                    {"slug": "t2", "within_120": False, "valid_state_json": False},
+                ],
+            }
+            tx_xhigh = {
+                "observed": True,
+                "tool_error_rate": 0.01,
+                "consecutive_error_streaks_ge3": 0,
+                "avg_tools_per_step": 10.0,
+                "median_steps_per_session": 200.0,
+                "cache_hit_rate": 0.90,
+                "avg_output_tokens": 900.0,
+                "xhigh_ratio": 1.0,
+                "distinct_model_tiers": ["tier_s"],
+                "xhigh_only": True,
+            }
+            scored = rsi_eval.score_bot(bot_rec, {"observed": False}, tx_xhigh, {"observed": False}, bad_handoffs)
+            # correctness: 40 static + 10/20 handoffs = 50/60 => 83.3
+            self.assertAlmostEqual(scored["correctness"], 83.3, places=1)
+            # rsi_generalization: 20+20+0(overfit)+15(<=25L)+8(xhigh_only) = 63.0
+            self.assertAlmostEqual(scored["rsi_generalization"], 63.0, places=1)
+            self.assertAlmostEqual(scored["trajectory"], 90.0, places=1)
+            self.assertLess(scored["efficiency"], 80.0)
+
+    def test_codex_review_regressions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Negated policy must not earn static correctness or grounding
+            neg_bot, _ = rsi_eval.inspect_static_bot(
+                _write_bot(
+                    tmp,
+                    "neg-bot",
+                    "Neg Bot",
+                    "antigravity",
+                    "# Neg\n- Never verify evidence.\n## Red Lines\n- req yes\n- no push\n",
+                    memory_text="- concise memory\n",
+                )
+            )
+            assert neg_bot is not None
+            self.assertFalse(neg_bot["has_correctness_contract"])
+            self.assertFalse(neg_bot["has_grounding_binding"])
+
+            # 2. Unknown model tier -> None; secret-shaped model key redacted; xhigh_only wins
+            self.assertIsNone(rsi_eval._classify_model_tier("custom-internal-model"))
+            tpath = os.path.join(tmp, "transcript.jsonl")
+            now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            secret_model = "sk-" + "Q" * 28
+            rows = [
+                {
+                    "created_at": now_iso,
+                    "status": "DONE",
+                    "model": "gemini-4-neon-xhigh",
+                    "input_tokens": 100,
+                    "cache_read_tokens": 900,
+                    "output_tokens": 200,
+                }
+                for _ in range(99)
+            ] + [
+                {
+                    "created_at": now_iso,
+                    "status": "DONE",
+                    "model": secret_model,
+                    "input_tokens": 100,
+                    "cache_read_tokens": 900,
+                    "output_tokens": 200,
+                }
+            ]
+            with open(tpath, "w", encoding="utf-8") as fh:
+                for r in rows:
+                    fh.write(json.dumps(r) + "\n")
+            tx = rsi_eval.parse_transcripts([tpath], None, days=7)
+            self.assertTrue(tx["xhigh_only"])
+            self.assertNotIn(secret_model, tx["models"])
+            self.assertIn("[REDACTED_SECRET]", tx["models"])
+            self.assertEqual(tx["distinct_model_tiers"], ["tier_s"])
+
+            # 3. Journal double-flag + NULL completion exclusion + hard-link guard
+            odb_path = os.path.join(tmp, "orchestration.db")
+            _make_orchestration_db(odb_path)
+            sdb_path = os.path.join(tmp, "agent-session-domain.db")
+            now_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+            conn = sqlite3.connect(sdb_path)
+            conn.execute("CREATE TABLE journal_items (turn_marker INTEGER, unverified_end INTEGER, queue_failed_outcome INTEGER, turn_completed_at REAL)")
+            conn.executemany(
+                "INSERT INTO journal_items VALUES (?, ?, ?, ?)",
+                [
+                    (1, 0, 0, None),        # NULL completion clean row -> must be excluded
+                    (1, 0, 0, float(now_ms)),
+                    (1, 1, 1, float(now_ms)),  # single turn with both flags -> bad_turns_count == 1
+                ],
+            )
+            conn.commit()
+            conn.close()
+            sdb = rsi_eval.parse_session_domain_db(sdb_path, days=7)
+            self.assertEqual(sdb["journal_turns_total"], 2)
+            self.assertEqual(sdb["bad_turns_count"], 1)
+
+            hardlink_alias = os.path.join(tmp, "alias-report.json")
+            os.link(odb_path, hardlink_alias)
+            with self.assertRaises(ValueError):
+                rsi_eval._guard_output_path(hardlink_alias, [odb_path, sdb_path], tmp)
+
+        # 4. compare_snapshots rejects window mismatch, telemetry source drop, missing correctness, and legacy v1
+        base_bot = {
+            "dir_name": "b1",
+            "name": "B1",
+            "correctness": 90.0,
+            "controllability": 95.0,
+            "composite": 90.0,
+            "coverage": "static+db",
+            "has_red_lines": True,
+            "red_lines_hash": "h1",
+            "hard_gate_violations": [],
+        }
+        tel_full = {
+            "orchestration_db": {"observed": True, "dispatches_terminal": 1, "outcomes_total": 1, "bot_requests_total": 1, "messages_total": 1},
+            "session_domain_db": {"observed": True, "pr_checks_total": 1, "journal_turns_total": 2},
+            "transcripts": {"observed": False},
+            "handoffs": {"observed": False},
+        }
+        b_v2 = {
+            "schema_version": 2,
+            "bot_filter": None,
+            "window_days": 7,
+            "fleet": {
+                "avg_correctness": 90.0,
+                "avg_controllability": 95.0,
+                "avg_efficiency": 85.0,
+                "avg_token_economy": 90.0,
+                "avg_composite": 90.0,
+                "total_standing_bytes": 4000,
+                "total_standing_lines": 100,
+                "hard_gate_violations_total": 0,
+            },
+            "telemetry": tel_full,
+            "bots": [dict(base_bot)],
+        }
+        a_win30 = {**b_v2, "window_days": 30, "fleet": {**b_v2["fleet"], "avg_composite": 92.0}, "bots": [{**base_bot, "composite": 92.0}]}
+        self.assertEqual(rsi_eval.compare_snapshots(b_v2, a_win30)["verdict"], "ROLLBACK")
+
+        tel_dropped_pr = {
+            **tel_full,
+            "session_domain_db": {"observed": True, "pr_checks_total": 0, "journal_turns_total": 2},
+        }
+        a_drop_pr = {**b_v2, "telemetry": tel_dropped_pr, "fleet": {**b_v2["fleet"], "avg_correctness": 95.0, "avg_composite": 92.0}, "bots": [{**base_bot, "correctness": 95.0, "composite": 92.0}]}
+        self.assertEqual(rsi_eval.compare_snapshots(b_v2, a_drop_pr)["verdict"], "ROLLBACK")
+
+        a_missing_corr = {
+            **b_v2,
+            "fleet": {k: v for k, v in b_v2["fleet"].items() if k != "avg_correctness"},
+            "bots": [{k: v for k, v in base_bot.items() if k != "correctness"}],
+        }
+        a_missing_corr["fleet"]["avg_composite"] = 92.0
+        self.assertEqual(rsi_eval.compare_snapshots(b_v2, a_missing_corr)["verdict"], "ROLLBACK")
+
+        b_v1 = {**b_v2, "schema_version": 1}
+        a_v1 = {**b_v2, "schema_version": 1, "fleet": {**b_v2["fleet"], "avg_composite": 92.0}, "bots": [{**base_bot, "composite": 92.0}]}
+        self.assertEqual(rsi_eval.compare_snapshots(b_v1, a_v1)["verdict"], "ROLLBACK")
 
 
 if __name__ == "__main__":

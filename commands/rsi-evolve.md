@@ -1,5 +1,5 @@
 ---
-description: Run one RRSI-bounded self-evolution and 3-pillar eval cycle (`Controllability >= 80`, `Efficiency`, `Token Savings`), triggering AGY internal RSI hooks (`/learn`, `/boost`, `flash` Critic/Pruner) and materializing Notion SIM
+description: Run one RRSI-bounded self-evolution and 6-pillar Google-grounded eval cycle (`Correctness >= 80`, `Controllability >= 80`, `Trajectory`, `Efficiency`, `Token Economy`, `RSI Generalization`), triggering AGY internal RSI hooks (`/learn`, `/boost`, `flash` Critic/Pruner) and materializing Notion SIM
 argument-hint: [bot, group, or evolution focus]
 ---
 
@@ -8,7 +8,7 @@ Run an outer Google RSI + AGY trigger self-evolution cycle for: $ARGUMENTS
 Load `~/.claude/skills/peter-delivery/skills/peter-delivery-orca-team/references/rsi-evolution.md`.
 
 Execute strictly in order:
-1. **Dream-RSI Offline Probe:** Allocate unique run snapshot paths (`BEFORE=$(mktemp /tmp/rsi-before.XXXXXX.json)` and `AFTER=$(mktemp /tmp/rsi-after.XXXXXX.json)`) and run `~/.local/bin/rsi-eval audit --days 7 --save-json "$BEFORE"` (0 LLM token replay across `SOUL.md`, `MEMORY.md`, `orchestration.db`, AGY `transcript.jsonl`).
+1. **Dream-RSI Offline Probe:** Allocate unique run snapshot paths (`BEFORE=$(mktemp /tmp/rsi-before.XXXXXX.json)` and `AFTER=$(mktemp /tmp/rsi-after.XXXXXX.json)`) and run `~/.local/bin/rsi-eval audit --days 7 --save-json "$BEFORE"` (0 LLM token replay across `SOUL.md`, `MEMORY.md`, `orchestration.db`, `agent-session-domain.db`, AGY `transcript.jsonl`).
 2. **Runtime Trigger Bridge:** Run `~/.local/bin/rsi-eval trigger --runtime auto --target "${ARGUMENTS:-fleet}" --audit-json "$BEFORE"`. If on Antigravity (`agy`), activate `/learn` / `/boost` (interactive) or spawn a read-only `invoke_subagent(TypeName="research", Role="RSI Critic & Pruner", Model="flash")` (unattended Orca) to screen proposals and prune bloat.
 3. **RRSI Regularized Edit (`<= 3` edits) + Independent Review:** Apply at most 3 localized improvements to `SOUL.md` (`<= 30L`), `MEMORY.md` (`<= 20L`, via `orca bot memory forget`), or skill/reference rules. NEVER weaken Red Lines or edit `bot.json`, `AGENTS.md`, `CLAUDE.md`, or `orca-status` hooks. For any skill or code change, run an independent cross-family review (`codex exec review` / opposite-family Tier S; or isolated read-only subagent disclosed under Gate 9) before adoption.
 4. **Adoption Gate:** Run `~/.local/bin/rsi-eval audit --days 7 --save-json "$AFTER"` and `~/.local/bin/rsi-eval compare --before "$BEFORE" --after "$AFTER"`. Revert immediately unless exit code is `0` (`ADOPT`).
