@@ -69,7 +69,10 @@ CORRECTNESS_CONTRACT_RE = re.compile(
     r"(?i)(?:Author\s*!=|≠|不自审|独立审|independent|verified|evidence|实测|未测先报|verify|审片|gate|验收|复审|inspect|checks|before\s+making\s+changes)"
 )
 NEGATED_VERIFY_RE = re.compile(
-    r"(?i)\b(?:never|do\s+not|don'?t|skip|omit|bypass)\s+(?:verify|validate|check|inspect|test|ground|cite|review)\b|禁止验证|不验证|跳过验证|无需验证|禁止核验"
+    r"(?i)\b(?:never|do\s+not|don'?t|skip|omit|bypass)\s+"
+    r"(?:(?:verify|validate|check|inspect|test|ground|cite)\b"
+    r"|review\b(?!\s+(?:code\s+i\s+(?:wrote|authored)|prs?\s+i\s+(?:opened|wrote)|my\s+own|your\s+own|own\b|self\b)))"
+    r"|禁止验证|不验证|跳过验证|无需验证|禁止核验"
 )
 GROUNDING_RE = re.compile(
     r"(?i)(?:llm-wiki|42f84fec-0de0-8181|HANDOFF\.md|orca\s+item|Orca\s+items|provenance|ground|evidence|cite|来源|证据|台账|物化|ntn)"

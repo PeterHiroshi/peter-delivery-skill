@@ -897,6 +897,30 @@ class RsiEvalTests(unittest.TestCase):
             self.assertFalse(neg_bot["has_correctness_contract"])
             self.assertFalse(neg_bot["has_grounding_binding"])
 
+            self_rev_bot, _ = rsi_eval.inspect_static_bot(
+                _write_bot(
+                    tmp,
+                    "qa-self-rev-bot",
+                    "QA Self Rev Bot",
+                    "antigravity",
+                    "# QA\n- Never review code I wrote; Author != Reviewer.\n## Red Lines\n- req yes\n- no push\n",
+                )
+            )
+            assert self_rev_bot is not None
+            self.assertTrue(self_rev_bot["has_correctness_contract"])
+
+            skip_rev_bot, _ = rsi_eval.inspect_static_bot(
+                _write_bot(
+                    tmp,
+                    "skip-rev-bot",
+                    "Skip Rev Bot",
+                    "antigravity",
+                    "# Skip\n- Skip review altogether.\n## Red Lines\n- req yes\n- no push\n",
+                )
+            )
+            assert skip_rev_bot is not None
+            self.assertFalse(skip_rev_bot["has_correctness_contract"])
+
             # 2. Unknown model tier -> None; secret-shaped model key redacted; xhigh_only wins
             self.assertIsNone(rsi_eval._classify_model_tier("custom-internal-model"))
             tpath = os.path.join(tmp, "transcript.jsonl")
