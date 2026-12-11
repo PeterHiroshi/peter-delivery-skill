@@ -58,7 +58,8 @@ needs**. This page is the always-on contract. Staying short is rule 32.
   focused checkpoints; do not duplicate the same test suite in three lanes.
   Minimize tokens: match model tier/effort to task risk, run 1–3 reads inline,
   prefer CLI over bloated MCPs, filter big files/logs via scripts, reuse
-  SHA-bound checks, and send zero standby/ack chatter.
+  SHA-bound checks, run dev servers & remote/build-test cmds in Rex
+  (`run` → `wait` on finite jobs → fail-only `capture --trim` + OSC 7501), and send zero standby/ack chatter.
 - **Still need Peter's explicit yes:** prod, IAM / AWS account config, releases to
   `main`, runtime redeploys outside DEV, force-push, secret rotation.
 - **Jira-first sync (Peter 2026-11-06, 2026-11-19):** necessary handoffs / blockers / ownership
@@ -156,6 +157,7 @@ reported as independent review.
 | --- | --- |
 | Multi-agent / Orca group / team collaboration | `peter-delivery-orca-team` (`skills/peter-delivery-orca-team/`: single-agent-first ladder, flat topology, native subagents, materialized handoff manual, role-model routing, token economy, Notion LLM Wiki memory) |
 | Self-evolution / RSI / bot & team eval | `rsi-evolve` / `~/.local/bin/rsi-eval` (`skills/peter-delivery-orca-team/references/rsi-evolution.md`: outer Google RSI control + AGY `/learn`/`/boost` trigger + 6-pillar eval `Corr>=80`/`Ctrl>=80`/Traj/Eff/Tok/RSI + Notion SIM) |
+| Long/remote cmd, dev server, build/test | Rex (`rex -S <host> run` → `wait` → fail-only `capture --trim \| tail -n 120` + OSC 7501 + Session Restore; `skills/peter-delivery-orca-team/references/rex-war-room.md`) |
 | PRD / product specification | `prd-writer` (`skills/prd-writer/`: 6-module structure, P0/P1/P2, testable binary ACs) |
 | Jira status / dependencies | `jira-skill-distilled`; `python3 scripts/task_graph.py ready NOVM-xx` before starting |
 | Prototype / reference UI | Stage A 1:1 |
@@ -230,6 +232,8 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
   apply them. Do not replace the procedure with a chat summary or a duplicate standalone skill.
 
 ## Changelog
+
+- 2026-12-11: Standardized Rex (`run` → `wait` → fail-only `capture --trim` + OSC 7501 + Session Restore) across `SKILL.md`, `peter-delivery-orca`, `token-optimization.md`, and `rsi-evolution.md` for token austerity and RSI controllability.
 
 - 2026-12-08: Integrated outer Google **Harness RSI** control (`Harness²`, `RRSI`, `Dream-RSI`, `CRSI/SIM`), Antigravity internal RSI trigger bridge (`/learn`, `/boost`, `flash` Critic/Pruner), and 6-pillar Google-grounded eval CLI (`scripts/rsi-eval.py`, dual-floor `Correctness >= 80` & `Controllability >= 80`, Global RSI Hub `43084fec-0de0-81be-a4f3-e6c78e9e3670`).
 

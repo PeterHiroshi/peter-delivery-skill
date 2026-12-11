@@ -52,6 +52,7 @@ Decouples **Correctness & Grounding** from **Controllability** and expands telem
 | **5. Token Economy (Token 节省)** | **15%** | — | **Google DeepMind RRSI** (complexity/token regularization, ~30% cost reduction) | Standing prefix `<= 4608 B`, 0 volatile top-5 lines, 0 bloated 245 KB Notion MCP, AGY cache hit `cache_read / (input + cache_read) >= 85%`, avg output `<= 1200 tok/step`, `xhigh` ratio `<= 35%` |
 | **6. RSI & Generalization (自进化与泛化能力)** | **10%** | — | **Google DeepMind CRSI/SIM, RRSI OOD & Harness²** (anti-overfitting + cross-model transfer) | Notion LLM Wiki + `rsi-eval` bindings, 0 stale model pins or brittle `/tmp/*-ticket` paths, concise portable `SOUL.md <= 25L`, multi-tier routing diversity (`>= 2` model tiers observed, no `xhigh` lock-in) |
 
+- **Rex Execution Guardrail ([`rex-war-room.md`](rex-war-room.md)):** Prefer Rex (`rex -S <host> run` → `wait` → fail-only `capture --trim` + OSC 7501 + Session Restore) for long-lived, remote, dev-server, and build/test commands to raise **Controllability** (zero polling, resumable panes) and **Token Economy** (zero passing-log dumps).
 - **Optional Benchmark / Shadow Metrics (on EvalSets & Release Gates, outside offline fleet audit):**
   - **`pass@1` & `pass^k` (Tau-bench / ADK EvalSet):** Single-shot pass rate and `k`-trial consistency (`k = 3`) on fixed regression suites.
   - **Golden Trajectory Exact / In-Order Match (ADK `EvalMetric`):** Expected tool call sequence match against gold traces.

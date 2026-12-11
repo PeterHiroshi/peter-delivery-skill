@@ -31,6 +31,7 @@ Minimize token spend without cutting verification quality. Multi-agent workflows
 ## 5. Script-Over-Context & Targeted I/O
 - **Filter before reading:** Use `codebase-memory-mcp` (`search_graph`, `trace_path`, `get_code_snippet`) or CLI filters (`rg -n`, `jq`, `python3 -c`, `sed -n`, `git diff --stat`) plus bounded `StartLine`/`EndLine` reads (`<= 150` lines) instead of streaming entire 1,000+ line files or raw JSON payloads into context.
 - **Externalize verbose logs:** Redirect build, test, and server logs to `.work/handoffs/<task-slug>/logs/` and inspect only the failing frames (`±15` lines).
+- **Rex fail-only log gating ([`rex-war-room.md`](rex-war-room.md)):** Run dev servers and remote commands (`rex -S <host>`) in persistent Rex panes (Session Restore + OSC 7501), and finite build/test suites via `rex run` → `rex wait --json` (zero polling), pulling `rex capture --trim | tail -n 120` **only on non-zero exit** (never dump passing logs).
 
 ## 6. Evidence Reuse, Delta-Only Loops & 2-Strike Circuit Breaker
 - **Reuse SHA-bound checks:** Never re-run an identical passing suite across 3 agents on the same immutable `head_sha`. Cite the exact SHA + command result.
