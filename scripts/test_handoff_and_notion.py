@@ -203,7 +203,34 @@ class MirrorHandoffTests(unittest.TestCase):
             self.assertEqual(mirror_handoff.parse_pr_target("#7"), ("auto/repo", 7))
 
     def test_mirror_to_pr_post_vs_patch_and_paginated_json(self):
-        state = {"stage": "REVIEW", "verdict": "READY_FOR_REVIEW", "head_sha": "abc1234", "review_round": 1}
+        state = {
+            "stage": "REVIEW",
+            "verdict": "READY_FOR_REVIEW",
+            "progress_pct": 80,
+            "head_sha": "abc1234",
+            "review_round": 1,
+        }
+        rendered_body = mirror_handoff.build_pr_comment_body("slug-a", "# Handoff", state)
+        self.assertIn("progress=`80%`", rendered_body)
+
+        for raw_pct, expected in [
+            (0, "progress=`0%`"),
+            (100, "progress=`100%`"),
+            (80.0, "progress=`80%`"),
+            (33.5, "progress=`33.5%`"),
+            ("80%", "progress=`80%`"),
+            ("~80%", "progress=`~80%`"),
+        ]:
+            body = mirror_handoff.build_pr_comment_body(
+                "slug-a", "# Handoff", {"stage": "DEV", "verdict": "IN_PROGRESS", "progress_pct": raw_pct}
+            )
+            self.assertIn(expected, body)
+
+        for invalid_pct in [None, "", "   ", True, False, -1, 101, float("nan"), "abc"]:
+            body = mirror_handoff.build_pr_comment_body(
+                "slug-a", "# Handoff", {"stage": "DEV", "verdict": "IN_PROGRESS", "progress_pct": invalid_pct}
+            )
+            self.assertNotIn("progress=", body)
 
         # Case 1: marker absent across 2 paginated arrays -> POST
         calls_post = []
@@ -269,7 +296,9 @@ class MirrorHandoffTests(unittest.TestCase):
                     ["--file", handoff_path, "--orca-item", "33", "--attach-state", "--pr", "org/repo#5", "--dry-run"]
                 )
             self.assertEqual(rc, 0)
-            self.assertIn("exceeds" if False else "125 lines", err.getvalue())
+            self.assertIn("125 lines", err.getvalue())
+            self.assertIn("Progress:", err.getvalue())
+            self.assertIn("progress_pct", err.getvalue())
             stdout_text = out.getvalue()
             self.assertIn("orca-test bot item comment 33 --text-file", stdout_text)
             self.assertIn(f"--file {state_path}", stdout_text)

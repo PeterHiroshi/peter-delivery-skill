@@ -131,7 +131,7 @@ Full team playbook: [`../skills/peter-delivery-orca-team/SKILL.md`](../skills/pe
   and mirrors key transitions to the Orca Item / pinned PR comment via
   `scripts/mirror-handoff.py` (using official `ntn` CLI with `scripts/notion-cli.py` fallback instead of Notion MCP).
 - Inter-agent wire messages carry only a 5–8 line executive pointer (`task_id`,
-  `head_sha`, `verdict`, `handoff_path`, `next_action`). Never dump raw logs or
+  `head_sha`, `verdict`, `PROGRESS: ~<n>%`, `handoff_path`, `next_action`). Never dump raw logs or
   full chat transcripts onto the wire.
 
 ## C11. Role-to-model routing & mandatory cross-family review

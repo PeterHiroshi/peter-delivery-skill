@@ -95,14 +95,7 @@ Apply these defaults on every Orca delivery and group run:
   that lane. Record remote SHA and actual DEV consumption separately. Rebind
   delta review and CI if the integrated tree changes; reuse identical-tree evidence.
 
-- **Progress reports always include a percentage (Peter, 2026-11-13).** For one
-  active issue, state its estimated end-to-end completion, for example
-  `NOVM-72: about 80%`, with the verified change and remaining acceptance gap.
-  Explain the basis when first reporting or when it changes; tests, PRs and CI
-  are evidence, not a completion denominator. For a backlog, use accepted issues
-  over the explicit total (`3/6 accepted, 50%`), and show active-issue estimates
-  separately. Reserve 100% for full user-visible acceptance and Jira Done
-  readback. If new evidence reopens work, revise the estimate and say why.
+- **Progress reports always include a percentage (Peter, 2026-11-13 / 2026-12-18).** Applies to **every** active task, Orca Item, team/group report, `HANDOFF.md` / wire pointer, and non-Jira project (Meegle, VideoStudio, Breaker, creative squads), not only Jira tickets. For one deliverable, state estimated end-to-end completion (e.g. `NOVM-72: about 80%` or `GT-R 商业成片：约 65%`) with the verified delta and remaining acceptance gap; explain the basis when first reporting or when it changes (tests, PRs, renders, and CI are evidence, not a completion denominator). For a backlog/multi-slice batch, use accepted deliverables over explicit total (`3/6 accepted, 50%`) and show active-item estimates separately. Reserve `100%` strictly for full user-visible acceptance and tracker closure (Jira/Meegle/Orca Item Done readback). If new evidence reopens work, revise the percentage down and say why.
 
 - Name the product-acceptance owner and the next executable integration step
   when assigning implementation. A default-off seam, Draft PR or merged source

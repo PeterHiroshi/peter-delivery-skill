@@ -2,9 +2,11 @@
 
 ## Reporting status
 
-Never "完成 / done". Report per line, so Peter can see the gap without asking:
+Never "完成 / done". Report per line with an evidence-based completion percentage, so Peter can see both progress and the remaining gap without asking:
 
 ```
+进度：约 80%（依据：generation-rules 门禁与全量单测已通过；距闭环仍缺：浏览器视觉与响应式验收）
+
 已验证：
 - typecheck 干净
 - generation-rules 门禁 462 通过（起点 409）
@@ -20,6 +22,7 @@ Never "完成 / done". Report per line, so Peter can see the gap without asking:
 
 Rules:
 
+- Always include an evidence-based percentage (`~80%` for one task, `3/6 accepted (50%)` for a backlog); explain the basis on first report or change, and reserve `100%` strictly for full user-visible acceptance + tracker closure.
 - Numbers, not adjectives. "462 通过（起点 409）" shows movement; "全绿" hides it.
 - "Pre-existing" needs evidence — compare against the untouched baseline, or say
   the origin is unverified.

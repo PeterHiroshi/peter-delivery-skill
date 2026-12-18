@@ -17,6 +17,7 @@ Path: `<worktree>/.work/handoffs/<task-slug>/HANDOFF.md`
 - Repo / Branch: `<org/repo>` @ `<branch>` (base `<base_sha>`, head `<head_sha>`)
 - Worktree: `<absolute-worktree-path>` (host: `<host-id>`)
 - PR / Tracker: `<PR_URL>` | `<Jira/Meegle/Item>`
+- Progress: `<~n>%` (`<verified delta; remaining acceptance gap>` — `100%` only after full acceptance + closure)
 - Current DRI -> Next Owner: `<role/bot>` -> `<role/bot>`
 
 ## 2. Goal & Binary Acceptance Oracle
@@ -74,6 +75,7 @@ Why JSON alongside Markdown: Anthropic's long-running harness research found fro
   "stage": "REVIEW",
   "review_round": 1,
   "verdict": "READY_FOR_REVIEW",
+  "progress_pct": 70,
   "criteria": [
     {
       "id": "AC-1",
@@ -106,7 +108,7 @@ Valid `criteria[].status` values: `UNVERIFIED`, `PASS`, `FAIL`, `N/A`.
 Use this exact shape for `orca orchestration send`, `worker-start --spec`, and `worker_done`. Never paste long diffs, terminal logs, or full conversation history onto the wire.
 
 ```text
-TASK: <task_id> | STAGE: <stage> | VERDICT: <verdict> | ROUND: <n>
+TASK: <task_id> | STAGE: <stage> | VERDICT: <verdict> | PROGRESS: <~n>% | ROUND: <n>
 REPO: <org/repo> @ <branch> (head: <head_sha>)
 PR / ITEM: <PR_URL_or_none> | <Item_or_Jira>
 HANDOFF: <worktree>/.work/handoffs/<task-slug>/HANDOFF.md (+ state.json)

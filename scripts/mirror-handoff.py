@@ -4,6 +4,7 @@
 import argparse
 import importlib.util
 import json
+import math
 import os
 import re
 import shutil
@@ -92,6 +93,33 @@ def _decode_json_stream(raw: str) -> List[Dict[str, Any]]:
     return items
 
 
+def _format_progress_pct(raw: Any) -> Optional[str]:
+    """Validate and format progress_pct (0..100) without corrupting edge cases."""
+    if raw is None or isinstance(raw, bool):
+        return None
+
+    prefix = ""
+    if isinstance(raw, (int, float)):
+        val = float(raw)
+    elif isinstance(raw, str):
+        text = raw.strip()
+        if not text:
+            return None
+        m = re.match(r"^(~?)\s*(-?\d+(?:\.\d+)?)\s*%?$", text)
+        if not m:
+            return None
+        prefix = m.group(1)
+        val = float(m.group(2))
+    else:
+        return None
+
+    if not math.isfinite(val) or val < 0.0 or val > 100.0:
+        return None
+
+    num_str = str(int(val)) if val.is_integer() else f"{val:g}"
+    return f"{prefix}{num_str}%"
+
+
 def build_pr_comment_body(
     slug: str,
     handoff_text: str,
@@ -101,10 +129,14 @@ def build_pr_comment_body(
     marker = f"<!-- orca-handoff:{slug} -->"
     parts = [marker, handoff_text.rstrip()]
     if state_data:
+        progress_suffix = ""
+        formatted_pct = _format_progress_pct(state_data.get("progress_pct"))
+        if formatted_pct is not None:
+            progress_suffix = f" | progress=`{formatted_pct}`"
         parts.append(
             "\n---\n"
             f"_State (`state.json`): stage=`{state_data.get('stage')}` | "
-            f"verdict=`{state_data.get('verdict')}` | "
+            f"verdict=`{state_data.get('verdict')}`{progress_suffix} | "
             f"head_sha=`{state_data.get('head_sha')}` | "
             f"review_round=`{state_data.get('review_round')}`_"
         )
@@ -456,11 +488,21 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"Warning: {handoff_path} has {line_count} lines (protocol cap is <= 120 lines).",
             file=sys.stderr,
         )
+    if not re.search(r"(?im)^[-*]?\s*(?:progress|进度)\s*[:：]", handoff_text):
+        print(
+            f"Warning: {handoff_path} is missing a `Progress:` percentage line (e.g. `- Progress: ~80%`).",
+            file=sys.stderr,
+        )
 
     try:
         slug, state_path, state_data = _resolve_slug_and_state(
             handoff_path, args.slug, args.state
         )
+        if state_data is not None and _format_progress_pct(state_data.get("progress_pct")) is None:
+            print(
+                f"Warning: {state_path} has missing/invalid `progress_pct` (expected 0..100).",
+                file=sys.stderr,
+            )
         if args.orca_item:
             mirror_to_orca_item(
                 args.orca_item,

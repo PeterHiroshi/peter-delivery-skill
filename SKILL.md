@@ -213,6 +213,7 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
 
 - Reply in Peter's language (usually Chinese); repo artifacts in English. In Antigravity, link referenced files as `[basename](file:///abs/path#L10-L20)`.
 - No softened findings, no process narration. Check facts before conceding a pushback.
+- **Progress % always required (2026-11-13 / 2026-12-18):** Every active progress update (chat, Item, PR/Jira/Meegle, `HANDOFF.md`, wire pointer) states evidence-based `%` (`~80%` + remaining gap, or `3/6 (50%)`; see [`deliverable-formats.md`](references/deliverable-formats.md)); `100%` only on full user-visible acceptance + closure.
 - Correct my own wrong claims once, plainly. Don't re-litigate his decisions.
 - **Artifacts and cleanup:** keep active QA todos, status and evidence in the current
   repository's approved location. If none is specified, use the current worktree's
@@ -232,6 +233,8 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
   apply them. Do not replace the procedure with a chat summary or a duplicate standalone skill.
 
 ## Changelog
+
+- 2026-12-18: Promoted mandatory evidence-based progress percentages (`~<n>%` / `k/N (pct%)`, `100%` only on full acceptance + closure) into root `peter-delivery`, `deliverable-formats.md`, `peter-delivery-orca-team` (`SKILL.md`, `commands/orca-team.md`, `handoff-manual-template.md`, `group-soul-blueprint.md`), and `mirror-handoff.py` (`progress_pct`) so single-agent, team, and non-Jira bots never drop percentages.
 
 - 2026-12-11: Standardized Rex (`run` → `wait` → fail-only `capture --trim` + OSC 7501 + Session Restore) across `SKILL.md`, `peter-delivery-orca`, `token-optimization.md`, and `rsi-evolution.md` for token austerity and RSI controllability.
 
