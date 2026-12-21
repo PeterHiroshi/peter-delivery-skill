@@ -91,13 +91,13 @@ Full evidence in [`references/failure-modes.md`](references/failure-modes.md).
 
 | # | Gate | Applies when | Detail |
 | --- | --- | --- | --- |
-| 1 | **Design note in the repo (English, `docs/…`) + scope ledger BEFORE code** | more than one requirement, a reference, or a class sweep | r5, r30 · 02, 01 |
+| 1 | **Design note in the repo (English, `docs/…`) + scope ledger BEFORE code** (for pipelines/infra: real-workload limits, purpose split, quality baseline) | more than one requirement, a reference, a pipeline, or a class sweep | r5, r30 · 02, 01 |
 | 2 | **Claim only the verified scope** — Jira Done only after that issue's acceptance, with open gaps named | always | r1 · 03 |
 | 3 | **Review the actual diff and run the checks that observe its risk**; reuse unchanged-tree evidence and review only the delta on follow-ups | changed code/config | r2, r28 · 03, 06 |
 | 4 | **Use Computer Use on the actual product** for author-visible QA; merge can precede this, Jira acceptance cannot | author-visible product path | r24, r19 · 02 |
 | 5 | **Enumerated the whole class by MECHANISM**, set derived inside the test | any bug report | r3 · 01 |
 | 6 | **Challenge a regression's failure sensitivity** with a targeted mutation when the assertion could pass vacuously or guards a high-risk boundary | relevant new regression | r27 · 03 |
-| 7 | **Read the value back where it is CONSUMED** | effect lands in another layer | r7, r8, r9, r18b · 03 |
+| 7 | **Read the value back where it is CONSUMED** (incl. host mounts, env & live scaling) | effect lands in another layer / infra | r7, r8, r9, r18b · 03 |
 | 8 | **Called the changed route on the actual target running app** | any API route change | r29 · 03 |
 | 9 | **List material unverified claims**; add a guard test for a release claim or leave that claim open | always | r20 · 03 |
 | 10 | **Decided instead of asking** (section above); asked only for the yes-list items; re-read the original requirement after any clarification | always | r4, r16, r17, r11 · 05 |
@@ -194,7 +194,7 @@ Ports: FE 5200 / BE 8299 (develop) / 8399 (candidate) only. Never stop 5173, 519
 | [`01-completeness.md`](references/rules/01-completeness.md) | 30, 3, 19 | a reference; a bug report |
 | [`02-delivery-rhythm.md`](references/rules/02-delivery-rhythm.md) | 31, 5, 22–25 | starting a feature / prototype |
 | [`03-verification.md`](references/rules/03-verification.md) | 1, 2, 7, 8, 9, 18b, 20, 27, 29 | before any completion claim |
-| [`04-harness-and-measurement.md`](references/rules/04-harness-and-measurement.md) | 12, 13, 26 | a harness; "it is slow" |
+| [`04-harness-and-measurement.md`](references/rules/04-harness-and-measurement.md) | 12, 13, 26 | a harness; "it is slow"; pipeline/infra perf |
 | [`05-asking-and-evidence.md`](references/rules/05-asking-and-evidence.md) | 4, 11, 15, 16, 17 | a knowledge gap; a deletion |
 | [`06-git-and-integration.md`](references/rules/06-git-and-integration.md) | 6, 21, 28, 33 | commit, PR, rebase, merge, CI |
 | [`07-code-craft.md`](references/rules/07-code-craft.md) | 10, 14, 18a | props vs derivation; latches |
@@ -233,6 +233,8 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
   apply them. Do not replace the procedure with a chat summary or a duplicate standalone skill.
 
 ## Changelog
+
+- 2026-12-21: Folded production systems/pipeline lessons (ECS GPU HLS postmortem: profile real hardware utilization before scaling, real-workload stress & heterogeneous isolation, explicit `purpose` safe defaults, never trade quality for capacity, standard protocol over brittle shortcuts, multi-trigger idempotency, host-mount/scaling readback, clean-room benchmarks) into Rules 2, 5, 7, 26, `moodio-agent.md`, and subskills (`prd-writer`, `peter-delivery-orca`, `peter-delivery-orca-team`).
 
 - 2026-12-18: Promoted mandatory evidence-based progress percentages (`~<n>%` / `k/N (pct%)`, `100%` only on full acceptance + closure) into root `peter-delivery`, `deliverable-formats.md`, `peter-delivery-orca-team` (`SKILL.md`, `commands/orca-team.md`, `handoff-manual-template.md`, `group-soul-blueprint.md`), and `mirror-handoff.py` (`progress_pct`) so single-agent, team, and non-Jira bots never drop percentages.
 

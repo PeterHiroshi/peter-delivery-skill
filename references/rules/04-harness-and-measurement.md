@@ -99,3 +99,30 @@ when the response lands does not belong in a fetch effect's dependency array.**
 `selfId = mySessionId ?? "local"` flipped when the realtime room state arrived
 and re-issued the GET. Scan the whole tree for the shape, not the one hook —
 it was in two.
+
+**Systems / pipeline profiling & clean-room benchmarks (2026-12-21, ECS GPU HLS):**
+The same rule applies at the worker/GPU/infra layer — intuition about bottlenecks
+is consistently wrong:
+
+- **Profile utilization before scaling or guessing.** The GPU renderer "felt
+  CPU-bound"; `/proc/stat` deltas (never `top -b -n1`, which averages since
+  boot) and `nvidia-smi` showed **2.6 of 16 cores** and 25% GPU busy. The waste
+  was architectural idle time: one Chromium main thread serializing 8 tabs'
+  screenshots, draw→encode waiting serially, and batch barriers waiting on the
+  slowest worker. Moving to 8 single-tab browsers + overlapped encode + a dynamic
+  work queue cut 24 5K segments from **382 s → 41 s (9.3×)** on the same box.
+- **Measure the right metric as bottlenecks shift.** GPU decoding looked like
+  "5% wall-time savings" on one stream behind CPU `libx264`; once encoding moved
+  to NVENC, measuring **CPU time under 4× concurrency** showed NVDEC +
+  `scale_cuda` cut CPU from 25 s → **0.4 s (98%)** and host conform CPU from
+  90% → 16%. Re-profile after every major stage moves.
+- **Clean-room benchmark & aligned oracles.** On a shared/live worker: use a
+  fresh test/stream ID and isolated cache directory per run, enable scale-in
+  protection during measurement, run everything twice, and align signals before
+  comparing quality (unnormalized segment timestamps gave fake ~31 dB PSNR until
+  normalized with `setpts=N/(fps*TB)`). A result "too good to be true" usually
+  means cache contamination from a killed run.
+- **Verbose diagnostics before blaming hardware.** Opaque tool errors lie by
+  omission: FFmpeg's `No capable devices found` actually meant `Width 4398
+  exceeds 4096` once re-run with `-loglevel verbose`. Always capture verbose
+  driver/tool stderr before classifying an infra failure.

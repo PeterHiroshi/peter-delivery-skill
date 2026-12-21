@@ -118,7 +118,9 @@ User does X → System responds Y → User sees Z → Success state
 ### Edge Cases to Document
 - Empty states (no data)
 - Maximum load (100+ items)
-- Concurrent actions (race conditions)
+- Concurrent actions & multi-entry triggers (race conditions, duplicate enqueues)
+- Extreme & heterogeneous input shapes (hardware/format per-axis limits, mixed fast + heavy items)
+- Guest / non-owner read paths (state transitions that must not rely on an owner opening the page)
 - Network failures (timeout, offline)
 - Validation failures (invalid input)
  
@@ -132,7 +134,8 @@ Before finalizing PRD:
 - [ ] Edge cases documented for P0 features
 - [ ] Visual mockups included (ASCII or diagrams)
 - [ ] API specs complete with request/response
-- [ ] Performance targets quantified
+- [ ] Performance targets quantified (and quality parity baseline stated when replacing an existing path; never trade quality for queue backpressure)
+- [ ] Purpose-split contracts explicit when one pipeline serves distinct UX tiers (e.g. preview vs export, safe/strict default)
 - [ ] Dependencies explicitly listed
 - [ ] Scope boundaries defined (IN/OUT)
  

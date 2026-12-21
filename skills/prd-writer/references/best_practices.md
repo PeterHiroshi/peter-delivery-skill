@@ -114,9 +114,11 @@ Use testable, binary pass/fail criteria:
 1. Happy path (primary scenario)
 2. Validation failures (invalid input)
 3. System errors (API failure, timeout)
-4. Concurrent actions (race conditions)
+4. Concurrent actions & multi-entry triggers (e.g., save debounce + copy-link + manual sync firing together)
 5. Empty states (no data to display)
-6. Maximum load (100+ items, slow network)
+6. Maximum load, extreme formats & heterogeneous mixes (e.g., per-axis hardware limits, mixed heavy + light items in one batch)
+7. Quality baseline & purpose-split boundaries (when replacing an existing path, state the quality floor it must match; never solve ops backpressure by silently degrading user-facing quality; distinguish speed-first preview vs fidelity-first export)
+8. Non-owner / guest-only access paths (state transitions must still settle when only guests view)
 **Template:**
 ```markdown
 #### Edge Cases

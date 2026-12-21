@@ -118,9 +118,14 @@ Apply these defaults on every Orca delivery and group run:
   where available; a mocked provider or synthetic source may replace only the
   external call it names. Record environment-only gaps and resolve them with
   reviewed DEV acceptance. Single-repository tests and green CI do not replace
-  local integration for a changed cross-service path. Batch reviewed,
-  CI-qualified changes into one rollout per service instead of redeploying
-  after each PR.
+  local integration for a changed cross-service path. For worker, media/compute
+  pipeline, or infra changes, also exercise representative heavy and mixed
+  workloads on the target hardware/runtime, read back mounted host resources
+  and live scaling behavior (`df -h`, active capacity/queue metrics), and run
+  any live benchmark with a fresh test ID, isolated cache, and scale-in
+  protection so runs cannot contaminate each other or get evicted mid-check.
+  Batch reviewed, CI-qualified changes into one rollout per service instead of
+  redeploying after each PR.
 - A reproducible P0/P1 becomes the current author's next action. Send the
   minimal failing input, visible/storage consequence and exact files to that
   author, fence merge and DEV, then review only the repair delta and rerun the

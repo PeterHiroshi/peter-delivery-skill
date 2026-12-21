@@ -86,6 +86,36 @@ prototype IS the design. Do not write a design doc, do not propose
 alternatives, do not "improve" it. Replicate it 1:1 and hand the replica
 over for review; the doc, if one is wanted at all, comes after acceptance.
 
+**Systems & pipeline design checklist (2026-12-21, ECS GPU HLS postmortem):**
+When designing a backend pipeline, async worker, media/compute job, or infra
+rollout, include these five checks in the design note BEFORE coding — missing
+them turned a "working" GPU renderer into 9× slower scheduling, 152 s CPU
+fallback, flickers, and blurry streams in production:
+
+1. **Real-workload stress matrix & heterogeneous isolation:** enumerate actual
+   production extremes (per-axis hardware limits like H.264 NVENC's 4096-px
+   edge cap, not just total pixels), mixed fast/slow item types (never lock
+   plain video behind one 3D-world straggler lane — split execution groups),
+   and non-deterministic assumptions (ECDSA signatures are randomized so
+   quantized expiry never stabilizes URLs; OpenGL vs Vulkan driver determinism).
+2. **Explicit `purpose` with safe default:** when one pipeline serves different
+   trade-offs (e.g., `preview` speed-first vs `export` quality-first), pass
+   `purpose` explicitly into a pure policy function and default to the strictest
+   path so fast-path shortcuts never leak into fidelity-critical outputs.
+3. **Never trade product quality for ops capacity:** when replacing an existing
+   path, anchor quality to its real baseline (e.g., 23 Mbps export) and solve
+   queue backpressure by scaling capacity, not silently shedding resolution or
+   bitrate.
+4. **Multi-entry concurrency & read/write state closure:** list every trigger
+   that can enqueue the same work (debounce save, share-link copy, manual sync)
+   and add lease/dedup markers; ensure state reconciliation does not rely solely
+   on one reader role (e.g., guest-only share links left rows stuck in `armed`
+   until a cron + admin reconciler settled them from S3).
+5. **Standard protocol over brittle shortcuts:** prefer a minimal spec-compliant
+   operation (e.g., rewriting ~20 bytes of fMP4 `tfdt`/`sidx`/`mfhd` headers for
+   zero-discontinuity HLS) over convenience flags (`#EXT-X-DISCONTINUITY` per
+   segment) that native players like Safari handle poorly.
+
 ### 22. Prototype tasks: replicate 1:1 FIRST, Peter reviews, THEN tests, THEN backend hardening (standing instruction, Peter 2026-09-15)
 
 Meegle 14294602 sub-02: Peter pointed at `moodio-ui` for the interaction.

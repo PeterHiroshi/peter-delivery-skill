@@ -12,6 +12,7 @@ symptom below, then `grep -n "^## <heading>"` and read from there to the next
 **Environment & dev server**
 
 - `Environment traps`
+- `ECS GPU HLS renderer & conform invariants (2026-12-21)` — L4 H.264 NVENC 4096-edge limit (`purpose: preview|export`), NVDEC + `scale_cuda` explicit dims, 3D worlds = Vulkan + 1 browser + ≤4 tabs + 2m timeout + draw-group split + ≥256 MiB cache, 8×1-tab work queue + overlapped encode, fMP4 header placement (zero discontinuity), ECDSA signed URL stability, `lsblk -dpn` NVMe mount, `ExactCapacity` scaling
 - `Local Harness QA must pin its runtime and keep transient inputs (2026-11-12)`
 - `Decoder fallback can discard audio trims (2026-10-27)`
 - `HAST component types resolve an enclosing React installation (2026-10-23, PR #1195)`
@@ -3245,3 +3246,41 @@ Recheck live authority before returning cached or new private tool content.
 Keep canonical permission readers outside a transaction that holds a pool
 client: those readers need another connection. A one-client pool regression
 with real projection writes caught this nested checkout in both consumers.
+
+
+## ECS GPU HLS renderer & conform invariants (2026-12-21)
+
+Lessons from taking the ECS L4 (`g6.4xlarge`) share-link HLS renderer to production:
+
+- **H.264 NVENC 4096-px per-side wall:** total-pixel caps (`4096*4096`) miss 21:9
+  4K clips (`4398×1886`); FFmpeg emits `No capable devices found` unless run with
+  `-loglevel verbose` (`Width 4398 exceeds 4096`). Conform must take an explicit
+  `purpose` (`export` default): `preview` scales >4096 edge to fit NVENC; `export`
+  stays full-size on `libx264`.
+- **Full-GPU conform (NVDEC + `scale_cuda` + NVENC):** cuts 4-concurrent CPU time
+  from 25 s → 0.4 s (host CPU 90% → 16%). Use explicit dimensions on `scale_cuda`
+  (`h=-2` is 4× slower), and never rely on `-hwaccel_output_format cuda` to auto-fall
+  back on unsupported streams (10-bit H.264, 4:2:2, ProRes) — fall back one tier on
+  error (full-GPU → NVDEC+CPU copy → CPU).
+- **Scheduling & concurrency:** 1 Chromium main thread serializes screenshots across
+  tabs (382 s on 24 5K segs). Use 8 single-tab browsers + overlapped encode (3
+  concurrent) + a dynamic work queue (1 → 2 → up to 4 contiguous segs; 41 s).
+- **3D world segments:** OpenGL (`angle-egl`) flickers non-deterministically on
+  NVIDIA (96/160 frames differed); use **ANGLE on Vulkan** (`0/160`), 1 browser,
+  ≤4 tabs (Chrome 16-WebGL-context cap), 2-min frame timeout, and split mixed
+  batches into concurrent **draw groups** (1 Vulkan browser for world segs + 8 GL
+  browsers for plain video; 410 s → 124 s). Keep per-browser Remotion media cache
+  ≥256 MiB (9 browsers splitting 2 GiB hit 238 MB < 240 MB floor).
+- **Standard HLS without discontinuity:** cache zero-based `cache/<hash>/<rung>/seg.m4s`,
+  then place into `latest/<rung>/<hash>/at-<startFrame>.m4s` by rewriting ~20 bytes
+  of fMP4 header (`tfdt`, `sidx`, `mfhd`) so every rendition keeps one `#EXT-X-MAP`
+  and zero `#EXT-X-DISCONTINUITY` (Safari native playback).
+- **Quality & capacity separation:** never shed 1080p under queue depth; use CQ 19,
+  `p6`, `-tune hq`, spatial/temporal AQ, 20-frame lookahead, no B-frames (`1080p/720p/480p`,
+  `BANDWIDTH` = measured peaks 20/10/4.5 Mbps), and `ExactCapacity` step scaling on
+  `MAX(preview_demand, export_demand)` (prod min 1, dev min 0).
+- **Infra, crypto & concurrency traps:** mount NVMe with `lsblk -dpn -o NAME,MODEL`
+  (`lsblk -r` escapes spaces as `\x20`) and verify with `df -h /mnt/nvme`; CloudFront
+  ECDSA signatures are randomized so stabilize URLs client-side by file identity +
+  >30 min remaining TTL; dedup overlapping render triggers with heartbeat lease markers
+  (150 s TTL); settle guest-only `armed` rows via cron + admin reconciler.

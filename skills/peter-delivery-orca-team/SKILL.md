@@ -45,7 +45,7 @@ Always choose the **lowest** tier that fits the task. Escalate only when a concr
 
 - **Never self-certify:** The session or agent that authored code NEVER runs its final acceptance review. Self-checks are preflight hygiene only.
 - **Fresh, read-only, cross-family review:** Reviewer runs in an isolated read-only context (no edit permissions on the feature branch) using a different model family whenever available (`Gemini <-> Claude <-> Codex`).
-- **Multi-lens native subagents for big/risky diffs:** Reviewer fans out read-only subagents across 3 lenses — (1) Correctness & Edge Cases, (2) Security, Permissions & Data Loss, (3) Regression & Test Coverage — and synthesizes one prioritized `P0 / P1 / P2` verdict.
+- **Multi-lens native subagents for big/risky diffs:** Reviewer fans out read-only subagents across 3 lenses — (1) Correctness, Edge Cases & Runtime Reality (hardware/format per-axis limits, heterogeneous head-of-line blocking, serial stage barriers, non-deterministic crypto/GPU assumptions, multi-trigger idempotency, guest-only state closure), (2) Security, Permissions, Quality-Parity & Data Loss (never silently shed user-facing quality for ops backpressure; explicit `purpose` with safe default), (3) Regression & Test Coverage — and synthesizes one prioritized `P0 / P1 / P2` verdict.
 - **Direct Author <-> Reviewer Fix Loop:** On `CHANGES_REQUESTED`, Reviewer writes minimal repro + `file:line` into `HANDOFF.md` / `state.json` and sends directly to the Author (bypassing Leader relay). Follow-ups inspect **delta diff only**, capped at 2 rounds before Leader intervenes on root-cause divergence.
 
 ## 5. Anti-Approval-Trap Protocol (Autonomy by Default)

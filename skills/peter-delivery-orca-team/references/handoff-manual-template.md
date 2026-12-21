@@ -39,6 +39,7 @@ Path: `<worktree>/.work/handoffs/<task-slug>/HANDOFF.md`
 | Typecheck / Lint | `<cmd>` | `<sha>` | PASS (`0 errors`) |
 | Unit / Integration | `<cmd>` | `<sha>` | PASS (`42/42`, mutation checked) |
 | Real-product / UI | `<Chrome DevTools / Computer Use / route call>` | `<sha>` | UNVERIFIED (reason) |
+| Perf / Target hardware | `<clean-room profile, host mount/scaling readback, or N/A>` | `<sha>` | N/A or PASS (`CPU/GPU/wall`) |
 
 ## 6. Open Gaps, Risks & Reviewer Findings
 - Unverified: <explicit list of gaps; never omit>

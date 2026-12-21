@@ -32,6 +32,7 @@ exactly where the acceptance criterion lives.
 | a query result | it runs against a real schema, not a mock |
 | a build artifact | the build itself runs in CI |
 | concurrency / ordering | it forces the interleaving |
+| hardware / driver / crypto / real-workload perf | it runs on target hardware with real heavy & mixed fixtures (not mocked binaries or toy 1080p smoke inputs) |
 
 Database helpers that accept a caller-owned transaction must reuse its connection
 for policy reads. A global lookup can exhaust the pool while every connection is
@@ -73,6 +74,7 @@ looks done and isn't.
 | GitHub Actions env vars | the next run starts; an in-flight run keeps the old values |
 | A pipeline's own YAML | the run that starts *after* the merge — **re-running an old run executes the old file** |
 | CORS / allow-lists in an env file | same as the process that read them (see Docker above) |
+| Host bootstrap / NVMe mounts / autoscaling | on the booted instance (`df -h /mnt/nvme` showing `/dev/nvme1n1`, live scaling response) — on 2026-12-21 `lsblk -r` escaped spaces as `\x20`, so the NVMe never mounted and 120 GiB cache silently wrote to the 80 GB root volume; `TargetTracking` over-scaled 3 jobs to 8 hosts |
 
 Verify at the layer that consumes it, never at the layer you wrote:
 `docker exec <c> printenv KEY`, not `grep KEY .env`. On 2026-09-07 a restart was
