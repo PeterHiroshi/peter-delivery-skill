@@ -35,7 +35,7 @@ git remote get-url origin   # decide by the ORG in this, not the folder
 
 | Remote org | Hand-off, written unprompted with the PR link |
 | --- | --- |
-| `JerryYang666/*` (moodio-agent, moodio-landing) | A Lark message: English, 1–3 sentences, pasteable — **and the PR link filed on the tracker item** (below) |
+| `JerryYang666/*` (moodio-agent, moodio-landing) | An **`OPEN` PR** (never run `gh pr merge` into `main` — dedicated human review required; never bundle PR merge into an infra-setup `ask_question` option) + Lark message: English, 1–3 sentences, pasteable — **and the PR link filed on the tracker item** (below) |
 | `IcestoneTech/*` (e.g. `math_ai`) | **No Lark text.** The `gh pr comment` review, the PR link on Jira, and the chat notification to Linc |
 | anything else | Ask which hand-off applies, once, and record the answer in `references/projects/<repo>.md` |
 

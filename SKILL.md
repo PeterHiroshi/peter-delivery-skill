@@ -39,7 +39,7 @@ needs**. This page is the always-on contract. Staying short is rule 32.
   push, production change, or bypass of the exact-head gates below.
 - **Keep DEV simple.** DEV / local / reversible changes need no per-item yes.
 - **Merge** = applicable tests + exact-head CI + independent review of the actual diff with
-  no open P0/P1. No human sign-off. Merge the authorized integration branch pinned to the reviewed HEAD, then advance
+  no open P0/P1. No human sign-off applies **only** to authorized integration branches (e.g. `IcestoneTech/*` `develop`), **never** to `JerryYang666/*` (`moodio-agent`, `moodio-landing`) `main`, where every PR goes through dedicated human review and the agent stops at an `OPEN` PR + Lark hand-off. Merge the authorized integration branch pinned to the reviewed HEAD, then advance
   DEV without per-ticket approval. A changed implementation needs review of its changed
   surface; an identical tree or docs-only follow-up needs a mechanical delta check, not a
   second full review. CI on the published head remains required. Product acceptance and Jira
@@ -61,7 +61,7 @@ needs**. This page is the always-on contract. Staying short is rule 32.
   SHA-bound checks, run dev servers & remote/build-test cmds in Rex
   (`run` → `wait` on finite jobs → fail-only `capture --trim` + OSC 7501), and send zero standby/ack chatter.
 - **Still need Peter's explicit yes:** prod, IAM / AWS account config, releases to
-  `main`, runtime redeploys outside DEV, force-push, secret rotation.
+  `main`, runtime redeploys outside DEV, force-push, secret rotation. **Never bundle merging a PR to `main` inside an `ask_question` option alongside infra/env setup** — keep PR merge approval separate, and on `JerryYang666/*` always stop at an `OPEN` PR for dedicated human review.
 - **Jira-first sync (Peter 2026-11-06, 2026-11-19):** necessary handoffs / blockers / ownership
   changes — and **any issue ready for Peter to review or accept** (e.g., live on DEV or awaiting his
   yes-list decision) — go in a **Jira comment + native `@peter.ma` mention** summarizing verified
@@ -233,6 +233,8 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
   apply them. Do not replace the procedure with a chat summary or a duplicate standalone skill.
 
 ## Changelog
+
+- 2026-12-23: Clarified `JerryYang666/*` (`moodio-agent`, `moodio-landing`) `main` merge boundary across `SKILL.md`, Rule 6, and `moodio-agent.md` after PR #1922 was squash-merged prematurely: never run `gh pr merge` into `main` on Moodio repos (dedicated human reviewer required) and never bundle PR merge into an `ask_question` option alongside infra setup.
 
 - 2026-12-21: Folded production systems/pipeline lessons (ECS GPU HLS postmortem: profile real hardware utilization before scaling, real-workload stress & heterogeneous isolation, explicit `purpose` safe defaults, never trade quality for capacity, standard protocol over brittle shortcuts, multi-trigger idempotency, host-mount/scaling readback, clean-room benchmarks) into Rules 2, 5, 7, 26, `moodio-agent.md`, and subskills (`prd-writer`, `peter-delivery-orca`, `peter-delivery-orca-team`).
 

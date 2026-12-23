@@ -398,6 +398,7 @@ Field keys: `field_06d87b` links to Features, `field_a54610` repro steps,
 
 ## PR mechanics on this repo (2026-09-09, PR #591)
 
+- **Never merge PRs into `main` yourself (2026-12-23, PR #1922).** `JerryYang666/moodio-agent` `main` has dedicated human code review (and repo ruleset `10791635` enforces `squash` only). Deliver an `OPEN`, CI-green, `MERGEABLE / CLEAN` PR plus the Lark hand-off and **STOP** — never call `gh pr merge` into `main` and never bundle "merge PR to `main`" into a multi-step `ask_question` option alongside AWS/Vercel/infra setup. If a deployment script requires `origin/main` (e.g. `assertMainSource`), pre-stage infrastructure and wait for the human reviewer to merge the PR first.
 - **Vercel shows `fail / Deployment was blocked` on every PR** (checked 588,
   589, 590, 591). It is not a signal about the branch; do not chase it.
 - **Copilot cannot be re-requested from the CLI.** Both
