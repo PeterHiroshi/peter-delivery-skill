@@ -86,6 +86,9 @@ For user-visible fixes and features, screenshots of one happy path are not enoug
   - Chrome CDP `Page.startScreencast` stitched with `ffmpeg` (`-movflags +faststart`), or
   - macOS `screencapture -v` (with `orca computer` when desktop/system UI is involved).
 - **Verification & hygiene:** verify every video is non-empty and playable (`ls -lh` + `ffprobe` duration `> 0`), store videos in a **Git-ignored** QA directory (e.g. `.work/qa/<task-slug>/` or bot `deliverables/` — **never commit video artifacts to git**), and report clickable local paths + case-by-case timestamps + exact head SHA.
+- **No synthetic `LOCAL FIXTURE` shells:** never record a mock/fixture UI shell as product QA video evidence. Load the repo's approved non-prod `.env` and test the real served app; if env/auth/TCC truly blocks real-product capture, report `BLOCKED` honestly instead of fabricating a lookalike page.
+- **Real OS screen capture for flicker/compositor/hover bugs:** change-driven CDP `Page.startScreencast` can miss physical display-refresh swap-chain glitches and hides the cursor. For flicker, animation, GPU, or hover defects, prefer real OS capture (`screencapture -v -C` with visible cursor, matching the user's reported theme, banners dismissed, and media loaded before recording).
+- **Visual parity gate & direct Item attachment:** visually inspect extracted frames of every QA video BEFORE handing to Peter (immediately reject any fixture-looking layout, stuck spinner, or missing sweep), and attach playable `.mp4` files directly to the owning Orca Item (`--file <mp4>`) rather than sending text-only local paths.
 
 ## When you cannot look
 
