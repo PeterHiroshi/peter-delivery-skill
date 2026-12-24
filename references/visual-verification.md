@@ -76,6 +76,17 @@ Cannot screenshot every cell. So:
 
 That combination found the provider-filtering bug nobody had reported.
 
+## Real-device multi-case test video & IcestoneTech QA Guard (2026-12-24)
+
+For user-visible fixes and features, screenshots of one happy path are not enough. Consolidate **IcestoneTech QA Guard** by exercising **every acceptance and edge case on the real running app/browser/device** and delivering **playable test video(s)** with SHA-bound trustworthy evidence — so Peter can review the recording and forward the PR + Lark message straight to the human reviewer:
+
+- **Case coverage:** clean initial state → primary interactions → reload/persistence → negative/edge cases → relevant viewports/locales. Record console errors, React hydration warnings, page errors, and key network/DOM state alongside the video (`0` errors expected).
+- **Capture path (pick the cleanest available on the execution host):**
+  - Playwright `recordVideo` (`.webm` / `.mp4` per scenario or continuous walk-through),
+  - Chrome CDP `Page.startScreencast` stitched with `ffmpeg` (`-movflags +faststart`), or
+  - macOS `screencapture -v` (with `orca computer` when desktop/system UI is involved).
+- **Verification & hygiene:** verify every video is non-empty and playable (`ls -lh` + `ffprobe` duration `> 0`), store videos in a **Git-ignored** QA directory (e.g. `.work/qa/<task-slug>/` or bot `deliverables/` — **never commit video artifacts to git**), and report clickable local paths + case-by-case timestamps + exact head SHA.
+
 ## When you cannot look
 
 Say it in these words:

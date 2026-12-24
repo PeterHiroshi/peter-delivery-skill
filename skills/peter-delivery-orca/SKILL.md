@@ -138,7 +138,7 @@ Apply these defaults on every Orca delivery and group run:
   PRs, tests or green publication as closed issues.
 - **Review handoff & closure: `@peter.ma` on Jira + Done + worktree cleanup (Peter, 2026-11-19).**
   Sync routine progress/percentages to the Orca workspace board (`orca worktree set`).
-  Whenever an issue is ready for Peter to review or accept, post a Jira comment with a
+  Whenever an issue is ready for Peter to review or accept, deliver the real-device multi-case test video(s) + trustworthy evidence + reviewer-ready `OPEN` PR (plus pasteable English Lark message where org policy requires it; never self-merge into `main`); for Jira-tracked repos, post a Jira comment with a
   native `@peter.ma` mention stating the verified build/evidence and what to check.
   Once verified accepted, transition Jira to `Done` and read it back, then remove the
   local Orca/Git worktree (after landing/pushing commits and releasing finished workers)
@@ -192,12 +192,13 @@ prevented a blocked startup from turning into duplicate source work.
   to run `orca orchestration check` (which consumes Orca mail and hides wakes),
   and keep Gate 1 design docs and `.work/qa/<task>/` evidence inside the owned
   worktree rather than Antigravity's private `brain/<conversation-id>/` folder.
-- Use Computer Use to experience author-visible behavior in the real product.
+- Use real-device / real-browser multi-case QA (**IcestoneTech QA Guard**, Chrome CDP / Playwright / Computer Use) to experience author-visible behavior in the real product and record **playable test video(s)** (`.mp4`/`.webm`, Git-ignored QA dir + case timestamps + verified non-empty playback) paired with SHA-bound trustworthy evidence (`0` console/hydration/page errors, exact SHA, CI, test/mutation counts).
   In QA, give the product agent a small goal and let it generate and revise;
   avoid writing its screenplay for it. A synthetic fixture proves only its
   stated boundary. Match the fixture's admitted harness and scope to the actual
   UI request before diagnosing a pre-admission error as a product defect. Record
   the consumed build, operation and visible result.
+- **Iron Rule: NEVER self-merge into `main`.** On dedicated-review repos (including `JerryYang666/*`), deliver the test video(s) + trustworthy evidence + reviewer-ready `OPEN` PR + pasteable English Lark message and **STOP** (never run `gh pr merge` into `main` or bundle it into multi-step `ask_question` options).
 - Use the prescribed Jira skill/API, not a browser, for issue writes. Read back
   transitions, assignee and comments. Treat CI green, merged source, published
   artifact, DEV consumption and Jira acceptance as five separate facts.

@@ -39,12 +39,12 @@ needs**. This page is the always-on contract. Staying short is rule 32.
   push, production change, or bypass of the exact-head gates below.
 - **Keep DEV simple.** DEV / local / reversible changes need no per-item yes.
 - **Merge** = applicable tests + exact-head CI + independent review of the actual diff with
-  no open P0/P1. No human sign-off applies **only** to authorized integration branches (e.g. `IcestoneTech/*` `develop`), **never** to `JerryYang666/*` (`moodio-agent`, `moodio-landing`) `main`, where every PR goes through dedicated human review and the agent stops at an `OPEN` PR + Lark hand-off. Merge the authorized integration branch pinned to the reviewed HEAD, then advance
+  no open P0/P1. **Iron Rule: NEVER self-merge into `main`.** No human sign-off applies **only** to authorized integration branches (e.g. `IcestoneTech/*` `develop`), **never** to `JerryYang666/*` (`moodio-agent`, `moodio-landing`) `main`, where every PR goes through dedicated human review: deliver real-device multi-case test video(s) + trustworthy SHA-bound evidence + an `OPEN`, `MERGEABLE / CLEAN` PR + pasteable English Lark message and **STOP**. Merge the authorized integration branch pinned to the reviewed HEAD, then advance
   DEV without per-ticket approval. A changed implementation needs review of its changed
   surface; an identical tree or docs-only follow-up needs a mechanical delta check, not a
   second full review. CI on the published head remains required. Product acceptance and Jira
-  Done require the relevant actual-product evidence; current QA uses Computer Use in real
-  Chrome at Peter's explicit request. A green publish, merge, and actual DEV consumption are
+  Done require the relevant actual-product evidence; current QA uses real-device / real Chrome
+  multi-case verification with playable test video deliverables (consolidating IcestoneTech QA Guard). A green publish, merge, and actual DEV consumption are
   separate facts. Record material milestones in Jira, not every CI status lookup.
 - **Roles & single-agent first:** default to one DRI (+ native subagents + one
   independent cross-family diff reviewer) on single-repo or sequential tasks. Escalate
@@ -60,8 +60,9 @@ needs**. This page is the always-on contract. Staying short is rule 32.
   prefer CLI over bloated MCPs, filter big files/logs via scripts, reuse
   SHA-bound checks, run dev servers & remote/build-test cmds in Rex
   (`run` → `wait` on finite jobs → fail-only `capture --trim` + OSC 7501), and send zero standby/ack chatter.
-- **Still need Peter's explicit yes:** prod, IAM / AWS account config, releases to
-  `main`, runtime redeploys outside DEV, force-push, secret rotation. **Never bundle merging a PR to `main` inside an `ask_question` option alongside infra/env setup** — keep PR merge approval separate, and on `JerryYang666/*` always stop at an `OPEN` PR for dedicated human review.
+- **Still need Peter's explicit yes (Iron Rule on `main`):** prod, IAM / AWS account config,
+  releases or merges to `main`, runtime redeploys outside DEV, force-push, secret rotation.
+  **NEVER call `gh pr merge` into `main` yourself** and **never bundle merging a PR to `main` inside an `ask_question` option alongside infra/env setup** — keep merge approval separate; on `JerryYang666/*`, stop at real-device test video + trustworthy evidence + `OPEN` PR + pasteable English Lark message for dedicated human review.
 - **Jira-first sync (Peter 2026-11-06, 2026-11-19):** necessary handoffs / blockers / ownership
   changes — and **any issue ready for Peter to review or accept** (e.g., live on DEV or awaiting his
   yes-list decision) — go in a **Jira comment + native `@peter.ma` mention** summarizing verified
@@ -94,7 +95,7 @@ Full evidence in [`references/failure-modes.md`](references/failure-modes.md).
 | 1 | **Design note in the repo (English, `docs/…`) + scope ledger BEFORE code** (for pipelines/infra: real-workload limits, purpose split, quality baseline) | more than one requirement, a reference, a pipeline, or a class sweep | r5, r30 · 02, 01 |
 | 2 | **Claim only the verified scope** — Jira Done only after that issue's acceptance, with open gaps named | always | r1 · 03 |
 | 3 | **Review the actual diff and run the checks that observe its risk**; reuse unchanged-tree evidence and review only the delta on follow-ups | changed code/config | r2, r28 · 03, 06 |
-| 4 | **Use Computer Use on the actual product** for author-visible QA; merge can precede this, Jira acceptance cannot | author-visible product path | r24, r19 · 02 |
+| 4 | **Real-device multi-case QA + playable test video (IcestoneTech QA Guard)** on the actual product (Chrome CDP / Playwright / Computer Use), with SHA-bound trustworthy evidence (`0` console/hydration/page errors, case timestamps, Git-ignored video path); merge to authorized `develop` can precede this, acceptance cannot | author-visible product path | r24, r19 · 02 |
 | 5 | **Enumerated the whole class by MECHANISM**, set derived inside the test | any bug report | r3 · 01 |
 | 6 | **Challenge a regression's failure sensitivity** with a targeted mutation when the assertion could pass vacuously or guards a high-risk boundary | relevant new regression | r27 · 03 |
 | 7 | **Read the value back where it is CONSUMED** (incl. host mounts, env & live scaling) | effect lands in another layer / infra | r7, r8, r9, r18b · 03 |
@@ -138,9 +139,10 @@ Observable, sourced, no blanks. `not-built` is a declared cut. Derive from the r
 
 ## Routing
 
-**QA mode (Peter, 2026-11-11):** Use Computer Use to experience the actual
-product as a natural author. Give its agent a small goal and let it generate
+**QA mode (Peter, 2026-11-11, 2026-12-24):** Exercise real acceptance & edge cases on the
+actual product (Computer Use / real Chrome CDP / real device) as a natural author — never substitute unit/synthetic mocks. Give its agent a small goal and let it generate
 and revise the manuscript; do not prewrite most of the test screenplay.
+Record playable test video(s) (`.mp4`/`.webm`, Git-ignored QA dir + case timestamps; **IcestoneTech QA Guard**) alongside SHA-bound trustworthy evidence so Peter can inspect and forward straight to reviewers.
 Classify witnessed bugs by mechanism and dispatch the owning worker with a
 reproduction and acceptance oracle. Apply this contract's scope and evidence
 gates throughout; see [`references/qa-mode.md`](references/qa-mode.md).
@@ -233,6 +235,8 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
   apply them. Do not replace the procedure with a chat summary or a duplicate standalone skill.
 
 ## Changelog
+
+- 2026-12-24: Consolidated **IcestoneTech QA Guard** real-device multi-case QA + playable test video deliverables (`.mp4`/`.webm`, Git-ignored QA dir, case timestamps), SHA-bound trustworthy evidence, reviewer-ready `OPEN` PR + pasteable English Lark hand-off, and the **Iron Rule: NEVER self-merge into `main`** across `SKILL.md` (Gate 4, 12-gate cap preserved), `visual-verification.md`, `qa-mode.md`, `deliverable-formats.md`, Rule 6, `moodio-agent.md`, `peter-delivery-orca`, and `peter-delivery-orca-team`.
 
 - 2026-12-23: Clarified `JerryYang666/*` (`moodio-agent`, `moodio-landing`) `main` merge boundary across `SKILL.md`, Rule 6, and `moodio-agent.md` after PR #1922 was squash-merged prematurely: never run `gh pr merge` into `main` on Moodio repos (dedicated human reviewer required) and never bundle PR merge into an `ask_question` option alongside infra setup.
 

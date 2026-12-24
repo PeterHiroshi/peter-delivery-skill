@@ -39,6 +39,7 @@ Path: `<worktree>/.work/handoffs/<task-slug>/HANDOFF.md`
 | Typecheck / Lint | `<cmd>` | `<sha>` | PASS (`0 errors`) |
 | Unit / Integration | `<cmd>` | `<sha>` | PASS (`42/42`, mutation checked) |
 | Real-product / UI | `<Chrome DevTools / Computer Use / route call>` | `<sha>` | UNVERIFIED (reason) |
+| Test Video (IcestoneTech QA Guard) | `<Playwright / CDP / screencapture path + case timestamps>` | `<sha>` | PASS (`<N>` cases, playable) or N/A |
 | Perf / Target hardware | `<clean-room profile, host mount/scaling readback, or N/A>` | `<sha>` | N/A or PASS (`CPU/GPU/wall`) |
 
 ## 6. Open Gaps, Risks & Reviewer Findings
@@ -77,6 +78,7 @@ Why JSON alongside Markdown: Anthropic's long-running harness research found fro
   "review_round": 1,
   "verdict": "READY_FOR_REVIEW",
   "progress_pct": 70,
+  "evidence_videos": [],
   "criteria": [
     {
       "id": "AC-1",

@@ -10,8 +10,7 @@ Committing, pushing, handing off, rebasing, and sharing a worktree with another 
 Peter's 2026-11-11 authorization supersedes the older per-push approval rule:
 after focused checks and review, normally push a product branch and open or
 update its Draft PR. Do not ask again for a routine push, merge or DEV rollout
-when this contract's exact-head gates pass. Force-push, production,
-IAM/account changes, `main`, non-DEV runtime redeploys and secret rotation still
+when this contract's exact-head gates pass. Force-push, production, IAM/account changes, **`main` (Iron Rule: NEVER self-merge into `main` — never run `gh pr merge` into `main` without explicit standalone Owner approval, and never on `JerryYang666/*`)**, non-DEV runtime redeploys and secret rotation still
 need Peter's explicit yes. Before any push, check whether the PR is already
 merged and read `git log origin/<branch>..HEAD`; report any other session's
 commit that would ride along. This skill's own repo may likewise be committed
@@ -35,7 +34,7 @@ git remote get-url origin   # decide by the ORG in this, not the folder
 
 | Remote org | Hand-off, written unprompted with the PR link |
 | --- | --- |
-| `JerryYang666/*` (moodio-agent, moodio-landing) | An **`OPEN` PR** (never run `gh pr merge` into `main` — dedicated human review required; never bundle PR merge into an infra-setup `ask_question` option) + Lark message: English, 1–3 sentences, pasteable — **and the PR link filed on the tracker item** (below) |
+| `JerryYang666/*` (moodio-agent, moodio-landing) | Playable real-device multi-case test video(s) (**IcestoneTech QA Guard**) + SHA-bound trustworthy evidence + an **`OPEN`, `MERGEABLE / CLEAN` PR** (**Iron Rule: NEVER self-merge into `main`** — dedicated human review required; never bundle PR merge into an infra-setup `ask_question` option) + pasteable English Lark message (1–3 sentences) — **and the PR link filed on the tracker item** (below) |
 | `IcestoneTech/*` (e.g. `math_ai`) | **No Lark text.** The `gh pr comment` review, the PR link on Jira, and the chat notification to Linc |
 | anything else | Ask which hand-off applies, once, and record the answer in `references/projects/<repo>.md` |
 
