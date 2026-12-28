@@ -107,6 +107,7 @@ symptom below, then `grep -n "^## <heading>"` and read from there to the next
 
 **Data, routes and caches**
 
+- `Public film-share traps: CSP exit bleed, Library delete, Agent 3 events (2026-12-29)` — `next.config.js` `/s/:path*` CSP surviving `router.push("/")`, real Library trash (`collection_images`) vs `*_generations`, `editor/actions` `--base-revision`, multi-`step.noted` + `ask`/`decide` + `auto-resume.ts` system turns, `notification-copy.ts` takedown kind, `HeroSearchBox` CTA auto-fill vs `"添加游客草稿"`, visitor JSON scrub
 - `tsc cannot see a server module in the client bundle (2026-09-08)`
 - `A module-level client cache keyed by one id is stale for every other key (2026-09-09)`
 - `A route's imports are load-bearing (2026-09-18)`
@@ -3285,3 +3286,46 @@ Lessons from taking the ECS L4 (`g6.4xlarge`) share-link HLS renderer to product
   ECDSA signatures are randomized so stabilize URLs client-side by file identity +
   >30 min remaining TTL; dedup overlapping render triggers with heartbeat lease markers
   (150 s TTL); settle guest-only `armed` rows via cron + admin reconciler.
+
+
+## Public film-share traps: CSP exit bleed, Library delete, Agent 3 events (2026-12-29)
+
+Postmortem traps from `feat/meegle-16847249-share-agent-process` (30 defects caught after unit tests + synthetic E2E):
+
+- **`/s/:path*` CSP header bleeds across SPA exits:** `next.config.js` serves a strict
+  CSP header on `/s/:path*`. Leaving `/s/[code]` via `router.push("/")` or `<Link href="/">`
+  keeps that document's CSP active on Home, breaking Home image upload and video playback
+  until a hard refresh. Always exit `/s/` with full-page navigation (`window.location.assign("/")`
+  / `<a href="/">`).
+- **Real Library deletion ≠ `DELETE FROM *_generations`:** Library trash/delete
+  (`app/api/library/items/bulk/route.ts`, `lib/library/filesystem-operations.ts`) mutates
+  `collection_images` / folder trash / upload records rather than deleting generation rows,
+  while some agent-generated media was never filed into a `collection_images` folder.
+  Compute live share deletions from the real Library visibility/trash state, scope
+  `workstation_scripts` strictly to `publishedVersion.episodeId` (multi-episode projects),
+  restrict `asset.materialMediaKeys` to surviving process-visible media, and strip author
+  provenance (`source`, `containsRealPerson`) from `/api/s/[code]/session` visitor JSON.
+- **Editor publish requires `--base-revision` & film-derived covers:** Triggering
+  `"导出最新的"` against `app/api/workstation/[workstationId]/episodes/[episodeId]/editor/actions/route.ts`
+  requires `argv: ["render", "plan", "--publish", "on", "--base-revision", String(headRevision)]`
+  (omitting `--base-revision` returns 400). Derive share/OG `coverUrl` strictly from the
+  exported film (`video_generations.thumbnail_image_id` or first non-hidden/non-deleted
+  OTIO visual clip, never arbitrary `mediaCatalog` portraits) and batch-sign `thumbUrls`
+  for `ShareFilmCheckView`.
+- **Agent 3 transcript events (`step.noted`, `ask`/`decide`, `auto-resume.ts`):**
+  Inspect `lib/agents/agent-3/protocol.ts`, `components/agent-3/transcript-view.tsx`, and
+  `lib/first-film/auto-resume.ts`: (a) one turn emits multiple `step.noted` events (each
+  starts its own stage read via `stage.note`, never one overwritten `stageNote` or
+  non-existent `stage.title`); (b) `ask`/`decide` questions + `decision` answers +
+  mid-turn `user.message`s + multi-part `assistant.text` require chronological ordered
+  `items` without duplicating decision answers; (c) emit structured `stepCode`s +
+  `authorIsAnonymous` so `en` never renders server-baked Chinese; (d) strip auto-resume,
+  reconnection, credit/budget, and error system prompts so they never appear as author
+  speech or `firstPrompt` (and hiding Turn 1 sets `firstPrompt = null`, never Turn 2).
+- **Takedown notification copy & Home CTA handoff:** Every new notification `kind`
+  (such as community moderation share takedown) needs a branch in
+  `components/generation-center/notification-copy.ts` or the bell renders bare `"通知"`.
+  For guest → login CTA handoffs, persist `FilmShareCtaHandoff` (`persistCrossTab: true`)
+  and handle it directly in `components/dashboard/HeroSearchBox.tsx` so signed-in Home
+  auto-fills the composer with `"来自《片名》"` attribution instead of burying the prompt
+  under collapsed `"添加游客草稿"`.

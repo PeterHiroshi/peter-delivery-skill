@@ -49,8 +49,17 @@ Hard rules:
   anti-drift gate made mechanical, in the same table.
 - **No blanks.** `not-built` is a cut declared out loud. Cutting is not the
   offence; cutting silently is.
-- Derive it from the **reference**, never from my implementation. Rule 22's seven
-  cards against the prototype's four is exactly what reverse-derivation produces.
+- Derive it from the **reference**, never from my implementation — and walk a
+  **Full-Document Forward Ledger (2026-12-29)**: read the **entire** PRD/spec
+  top-to-bottom (every chapter — especially **Analytics / Telemetry**, **Moderation /
+  Notifications**, **Privacy / Scrubbing**, and copy/formatting tables — **plus every
+  attached prototype HTML screen and state**), never only the summary AC checklist at
+  the bottom. Rule 22's seven cards against the prototype's four is what
+  reverse-derivation produces; building the film-share ledger solely from PRD Chapter
+  8's 66 checkboxes dropped all of Chapter 7 (8 telemetry metrics = 0% built) plus
+  Chapters 4–6 narrative rules (film-only 2-click consent counting only film clips,
+  whole-turn hide disclosure, `newRelatedTurnCount` vs. new export, version
+  covers/timestamps/timeline switcher, session cost/duration cutoff).
 - For an **enumerable** set (option lists, locales, param matrices, model
   families) also land a derived-set test (import walk / registry read / glob) —
   machines can catch those cuts. **Narrative cuts — a whole screen, a whole
@@ -145,7 +154,13 @@ skill asks for, and it is written BEFORE the harness, not after Peter's screensh
   converters, reruns, spawns, PATCH allow-lists) — grep the field name across
   lib/ and app/ and read each hit;
 - **cross-tab / second key**: any cache keyed by an id the page can have more
-  than one of.
+  than one of;
+- **public / share / cross-auth routes — 5-boundary sweep (2026-12-29)**:
+  1. **SPA exit CSP/header bleed**: navigate *out* of `/s/[code]` into Home (`router.push("/")` / `<Link>` keeps `/s/:path*`'s strict document CSP header alive and breaks Home image uploads & video playback until reload; require full navigation `window.location.assign` / `<a href>` and test a post-exit upload/play);
+  2. **guest → login draft survival**: click the guest CTA, complete login redirect, and verify the prompt auto-fills the destination composer directly without an extra click (never buried inside collapsed `"添加游客草稿"`);
+  3. **signed-in vs. guest chrome & wire scrub**: check both viewer auth states (no `"登录"` menu item when signed in) and audit raw visitor JSON for leaked internal flags or unseen media keys;
+  4. **2nd-locale (`en`) sweep**: render live in `en` across dynamic step labels, anonymous author fallbacks, durations (`1h 18m`, never `"78m 0s"`), and decision/card summaries to catch server-baked Chinese literals and missing `stepCode`s;
+  5. **real pointer focus + `Space`/`Esc` physics vs. `el.click()`**: use real pointer clicks (which leave focus on toggle buttons so pressing `Space` to play/pause replay re-clicks and collapses the sidebar, unlike `el.click()`) plus mobile `390×800` 1-tap entry and bottom-sheet edge geometry.
 
 Then write the register with a verdict column (`pass` / `pass-browser` / `blocked`
 / `live-only` / `gap`) and hand THAT over. A green run over the path I coded is not

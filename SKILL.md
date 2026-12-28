@@ -234,6 +234,8 @@ One page; twelve gates hard cap; new rules replace-or-sharpen; project notes rea
 
 ## Changelog
 
+- 2026-12-29: Folded public film-share postmortem lessons (30 defects past unit tests & synthetic E2E) into Rules 2, 18b, 19, 30, and `moodio-agent.md`: Producer-Path Fixture Rule & runtime response-to-reader/wire audit, Full-Document Forward Ledger (incl. Analytics/Telemetry chapters & prototype HTML), and the 5-Boundary Public Share Sweep (SPA exit CSP bleed, guest→login draft survival, signed-in/guest chrome, `en` sweep, real pointer focus + `Space`/`Esc`).
+
 - 2026-12-23: Clarified `JerryYang666/*` (`moodio-agent`, `moodio-landing`) `main` merge boundary across `SKILL.md`, Rule 6, and `moodio-agent.md` after PR #1922 was squash-merged prematurely: never run `gh pr merge` into `main` on Moodio repos (dedicated human reviewer required) and never bundle PR merge into an `ask_question` option alongside infra setup.
 
 - 2026-12-21: Folded production systems/pipeline lessons (ECS GPU HLS postmortem: profile real hardware utilization before scaling, real-workload stress & heterogeneous isolation, explicit `purpose` safe defaults, never trade quality for capacity, standard protocol over brittle shortcuts, multi-trigger idempotency, host-mount/scaling readback, clean-room benchmarks) into Rules 2, 5, 7, 26, `moodio-agent.md`, and subskills (`prd-writer`, `peter-delivery-orca`, `peter-delivery-orca-team`).

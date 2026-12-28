@@ -33,6 +33,30 @@ exactly where the acceptance criterion lives.
 | a build artifact | the build itself runs in CI |
 | concurrency / ordering | it forces the interleaving |
 | hardware / driver / crypto / real-workload perf | it runs on target hardware with real heavy & mixed fixtures (not mocked binaries or toy 1080p smoke inputs) |
+| cross-feature state (delete / export / transcript / notify) | the fixture drives the **real producer path**, not hand-INSERTed DB rows shaped to the consumer's own SQL |
+
+**Producer-path fixture rule (2026-12-29, moodio-agent public film share).** Thirty
+defects (12 launch-blocking, incl. 4 leaks) slipped past 65 unit tests, 4 review
+rounds, and synthetic Chrome E2E because every fixture seeded DB rows shaped to the
+consumer's own query assumptions: `DELETE FROM image_generations` missed real Library
+trash/folder removal (`collection_images`); pre-inserted `editor_published_versions`
+hid `"导出最新的"` HTTP 400 from a missing `--base-revision`; a 1-episode, 1-note
+synthetic transcript hid Episode 2 script bleed, overwritten multi-`step.noted`
+stages, lost `ask`/`decide` questions, and Agent 3 auto-resume system prompts
+rendering as author speech; and skipping the notification bell hid takedowns rendering
+bare `"通知"`. Never verify consumer deletion, export, transcript, or notification
+code solely against hand-crafted rows — invoke the **real producer endpoints/UI**
+(`Library` delete, `Editor` publish/export button, multi-episode + multi-stage /
+`ask`-`decide` / auto-resume Agent logs, rendered notification bell).
+
+**Runtime response fields must match UI readers (and raw wire payloads must be
+audited).** Silent UI fallbacks (`stage.title ?? fallbackSummary`, placeholder icons
+when `thumbUrl` is missing) let DOM row-count tests pass while the server sends
+`stage.note` and zero signed preview URLs. Verify that rendered UI reads the actual
+server field (`stage.note` visible, `<img naturalWidth > 0>` from signed `thumbUrl`,
+OG cover derived from the exported film rather than arbitrary `mediaCatalog` uploads)
+and inspect raw unauthenticated visitor JSON (`curl /api/s/...`) so unseen asset keys
+or internal provenance flags (`source`, `containsRealPerson`) never leak.
 
 Database helpers that accept a caller-owned transaction must reuse its connection
 for policy reads. A global lookup can exhaust the pool while every connection is
@@ -150,6 +174,10 @@ staged generation.
   reasoning from code. Zero or four rows is the answer to "has this ever run".
 - Anywhere an LLM sits between the user's choice and the request, ask what ENFORCES the
   choice. "The prompt tells it to" is not enforcement.
+- Internal producer actions obey the same rule: when a UI button triggers another
+  subsystem's mutation (e.g. Share dialog calling Editor `render plan --publish on`),
+  drive that button against the live producer route instead of pre-seeding its output
+  table, or a required argument (`--base-revision` → 400) goes untested.
 
 ### 20. "Reasoned from code, not seen" is the line that names where the guard test goes
 
