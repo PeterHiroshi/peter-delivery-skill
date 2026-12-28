@@ -53,6 +53,12 @@ Structure: Summary / Changes / Why / Testing / Notes. `Testing` must be true —
 never claim browser verification that did not happen. `Notes` must state
 migrations, flags, and anything intentionally unchanged.
 
+**Final hand-off bundle (reviewer-gated repos, incl. `JerryYang666/*`, 2026-12-24):**
+deliver all three together and **STOP — Iron Rule: NEVER self-merge into `main`**:
+1. **Playable real-device multi-case test video(s)** (**IcestoneTech QA Guard**, Git-ignored QA dir + clickable path + case timestamps + verified non-empty playable check) plus **SHA-bound trustworthy evidence** (exact head SHA, exact-head CI counts, test/mutation counts, `0` console/hydration/page errors, explicit Gate 9 unverified boundaries).
+2. **Reviewer-ready `OPEN`, `MERGEABLE / CLEAN` PR** (clean reviewer-facing description, zero internal Orca/bot chatter in GitHub PR comments).
+3. **Pasteable English Lark message** (below) ready for Peter to forward straight to the human reviewer.
+
 ## Lark message
 
 **In the same final reply as every PR hand-off, unprompted, under an explicit

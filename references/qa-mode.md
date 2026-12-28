@@ -57,6 +57,12 @@ product result.
    the same operation ID, including the sent scene focus after caret movement,
    work navigation, or reload. Confirm the exact request at the network
    boundary; a fresh terminal retry must use a new operation ID.
+   **IcestoneTech QA Guard video evidence (2026-12-24):** cover all acceptance,
+   reload/persistence, and negative/edge cases on the real running product and
+   record playable test video(s) (`.mp4`/`.webm` via Playwright `recordVideo`,
+   CDP `Page.startScreencast` + `ffmpeg`, or `screencapture -v`) saved to a
+   Git-ignored QA directory with verified non-empty duration and case-by-case
+   timestamps.
 4. **Classify a new bug before dispatch.** Reproduce or pin a falsifiable
    counterexample, enumerate siblings by mechanism, deduplicate against open
    issues, and record expected versus actual behavior, exact input/revision,
@@ -74,7 +80,11 @@ product result.
 5. **Close the loop.** Review the actual diff, run relevant static/route/browser
    checks, challenge a high-risk or potentially vacuous regression with a targeted
    mutation, read the corrected value at its consumer,
-   and bind CI/XP/DEV evidence to exact source and image digests. Update the
+   and bind CI/XP/DEV evidence (plus playable multi-case test video paths, case
+   timestamps, and `0` console/hydration/page errors) to exact source and image digests.
+   Package a reviewer-ready `OPEN` PR + pasteable English Lark message (when org
+   policy requires Lark; **Iron Rule: NEVER self-merge into `main`**) so Peter can
+   inspect evidence and communicate directly with reviewers. Update the
    tracker with both pass and open gaps. Rerun only affected scenarios on a
    corrected head; keep live-only claims open until actually observed.
 
