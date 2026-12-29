@@ -3330,3 +3330,21 @@ Postmortem traps from `feat/meegle-16847249-share-agent-process` (30 defects cau
   and handle it directly in `components/dashboard/HeroSearchBox.tsx` so signed-in Home
   auto-fills the composer with `"来自《片名》"` attribution instead of burying the prompt
   under collapsed `"添加游客草稿"`.
+- **Film-share Wave 4 QA & DB trigger invariants:**
+  - Project route is `/workstation/<id>` → `/create/<id>/episodes/<epId>` (`/projects/<id>`
+    redirects to the Library `/folder/<id>` view).
+  - Visitor JSON endpoint is `GET /api/s/[code]/session` (not `/api/s/[code]`).
+  - `hasOtherMemberMedia` and Discover exclusion slice OTIO clips to
+    `[startFrame, startFrame + durationFrames)` from `editor_published_versions`; seed
+    fixtures whose `duration_frames` covers every test clip or out-of-range clips silently
+    drop before lineage runs.
+  - `workstations` enforces `workstations_exactly_one_owner` (`user_id` XOR `team_id`),
+    `refuse_team_project_move()` prevents moving a workstation back out of a team once
+    assigned, and `moodio_editor_immutable_revision()` forbids deleting `editor_revisions` —
+    always use fresh isolated fixture UUID prefixes and archive instead of bypassing triggers.
+  - Lost-access close-only recovery works via `GET /api/film-shares/context?timelineId=...`
+    (`200`, `canEdit: false, canClose: true`) + `PATCH /api/film-shares/[linkId]`
+    (`expectedRevision` required; non-close edits return `403`, close returns `200`).
+    `GET /api/film-shares/by-workstation?workstationId=...` returns `404` when project access
+    is fully lost.
+
