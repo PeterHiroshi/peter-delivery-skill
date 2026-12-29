@@ -3342,9 +3342,32 @@ Postmortem traps from `feat/meegle-16847249-share-agent-process` (30 defects cau
     `refuse_team_project_move()` prevents moving a workstation back out of a team once
     assigned, and `moodio_editor_immutable_revision()` forbids deleting `editor_revisions` —
     always use fresh isolated fixture UUID prefixes and archive instead of bypassing triggers.
-  - Lost-access close-only recovery works via `GET /api/film-shares/context?timelineId=...`
-    (`200`, `canEdit: false, canClose: true`) + `PATCH /api/film-shares/[linkId]`
+  - Lost-access close-only recovery works via both `GET /api/film-shares/context?timelineId=...`
+    (`200`, `canEdit: false, canClose: true`) and `GET /api/film-shares/by-workstation?workstationId=...`
+    (`200` with the author's own close-only links even when project access is lost; `404` only
+    when no project access AND no own links) + `PATCH /api/film-shares/[linkId]`
     (`expectedRevision` required; non-close edits return `403`, close returns `200`).
-    `GET /api/film-shares/by-workstation?workstationId=...` returns `404` when project access
-    is fully lost.
+
+### Film-Share Waves 4–7 Postmortem: 6 Structural Bug Patterns & Convergence Gate
+
+Across Waves 4–7 (meegle-16847249), multiple independent `codex exec` (`gpt-6.2-sol`) passes kept surfacing real P1/P2 bugs even after green unit tests and happy-path E2E. Every recurring bug fell into one of 6 structural patterns; enforce the paired rule before declaring any stateful multi-surface feature ready:
+
+1. **Dual-Path Divergence (preview vs publish, context vs preview, film-only vs process):**
+   - Bugs: `preview` kept hidden clips in `diffOtioRounds` while `publish` filtered them before diffing (re-pairing a 2s Before with a different 1s replacement); `consentMediaDigest` diverged on hidden Before/After pairs and pruned asset cards; legacy `m1`/`e1` hides normalized on publish but not context/preview; film-only saves sent `expectedConsentMediaDigest: null`.
+   - Rule: Compute derived invariants (consent digests, cover/poster provenance, permission flags, deletion predicates, legacy selector normalization) through **one shared helper** called identically by preview, publish, and visitor paths. Never branch `if (purpose === "preview")` inside matching/projection logic.
+2. **Fix-Producer-Forget-Consumer (Patch-Introduced Regressions):**
+   - Bugs: Adding `closedFallbackSnapshot` while `handlePatchLink` still sent stale `fallbackLink.revision` (409 loop); adding `if (authLoading) return;` without adding `authLoading` to effect deps; resetting `preview` on timeline switch without resetting `lastPreviewDigestRef`; cancelling preview fetch without clearing `previewLoading`; adding programmatic `pause()` on replay entry while `onVideoPause` stole `Space` for the film; removing `posterUrl` server-side while client kept `held?.posterUrl` and `view.film.coverUrl`.
+   - Rule: Whenever changing a state field, prop, ref, or guard, `grep` every reader/writer and effect dependency in the file, key async results by full input signature, and run a **Patch-Delta Self-Audit** on your own diff.
+3. **Happy-Path-Only E2E Blindness:**
+   - Bugs: Recording only "hide → restore → publish" never caught "hide After → Done → publish (without unhiding)"; never testing 409 conflict → Reload → retry, mid-session media deletion (`removedMediaKeys`), or keyboard `Space`/`Shift+Tab` inside video Lightbox and replay.
+   - Rule: Live E2E must exercise a **State-Transition Loop Matrix** (partial/destructive hide without unhiding, forced 409 → Reload → retry, live mid-session resource deletion, team-transfer close-only `200→409→403→200→404`, and keyboard/focus trap cycles).
+4. **Fallback Bypass of Provenance & Allowlists:**
+   - Bugs: `resolveExportedFilmCoverKey` re-read raw video thumbnails and author-filed Library copies of teammate-generated stills; direct timeline uploads outside staged entity folders (and Team Library rows with `workstationId = NULL` or `addedBy = NULL`) bypassed ownership checks; unrelated Library copies kept deleted timeline sources alive.
+   - Rule: Treat every fallback, cover/poster fast path, and direct-upload path as a high-risk leak surface using the **same provenance allowlist** as the primary path. Treat `addedBy = NULL` as unknown (not author-owned), disqualify foreign generation rows regardless of copy ownership, and pin deletions to `moodioSourceNode.collectionImageId` when present.
+5. **Regex & Heuristic Over-Confidence:**
+   - Bugs: Positional track fallback matched explicit track IDs literally named `track-1`/`track-2` and shifted indices when an audio track was inserted above anonymous picture tracks; ES/NL credit regexes missed space-grouped decimals (`1 250,50`), em-dash endings, and corrupted Dutch compounds (`tegoedbonnen`, `tegoed-bonnen`).
+   - Rule: Prefer explicit structured identity (`hasExplicitTrackId`, `visualTrackOrdinal`, `originTurnKey`, `shotOrdinal`) over string regexes or raw array positions. Require both positive (must scrub/match) AND negative (must preserve) multilingual test tables for every regex.
+6. **Missing Cross-Model Convergence Gate:**
+   - Bugs: Declaring "ready" right after applying a large fix batch without auditing the **final** patched diff allowed patch-introduced P1s to slip into Preview.
+   - Rule: Every major multi-surface feature requires a final **`codex exec` cross-family delta review on the exact committed HEAD returning `CONVERGED: 0 P0, 0 P1`** plus a state-transition live E2E recording (QuickTime-compatible `h264`/`yuv420p`/`+faststart`, `chmod 644`) before opening a PR.
 
